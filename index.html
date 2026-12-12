@@ -1,0 +1,2718 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SOLMAX - Goods Loading Checklist (LC_V2.4)</title>
+  <style>
+    :root {
+      --bg: #eef2f6;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --primary: #0f4c81;
+      --primary-2: #0284c7;
+      --border: #cbd5e1;
+      --line: #1e293b;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.4;
+    }
+
+    /* Bar Atas */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 12px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.25);
+    }
+
+    .topbar-inner {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .topbar-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .app-title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    .badge-ver {
+      background: #1e293b;
+      color: #38bdf8;
+      border: 1px solid #334155;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      margin-left: 6px;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    button {
+      border: none;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button:active {
+      transform: scale(0.99);
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .b-sheets { background: #0d9488; color: #fff; }
+    .b-print  { background: #0284c7; color: #fff; }
+    .b-save   { background: #16a34a; color: #fff; }
+    .b-auto   { background: #d97706; color: #fff; }
+    .b-csv    { background: #e2e8f0; color: #0f172a; }
+    .b-clear  { background: #dc2626; color: #fff; }
+
+    .status-bar {
+      font-size: 12px;
+      color: #86efac;
+      word-break: break-word;
+    }
+
+    /* Kontena Utama */
+    .main-wrap {
+      max-width: 960px;
+      margin: 14px auto 36px;
+      padding: 0 10px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--primary);
+      margin: 0 0 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #94a3b8;
+      border-radius: 8px;
+      font-size: 13.5px;
+      color: var(--ink);
+      background: #fff;
+      font-family: inherit;
+    }
+
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus {
+      outline: 2px solid var(--primary-2);
+      border-color: var(--primary-2);
+    }
+
+    /* Semakan Kondisi (Mudah Ditekan di Telefon) */
+    .check-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .check-box {
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 10px;
+      background: #f8fafc;
+    }
+
+    .check-box-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      margin-bottom: 6px;
+      color: var(--ink);
+    }
+
+    .pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #fff;
+      border: 1px solid #94a3b8;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Senarai 25 Baris Mesra Telefon (Tanpa Skrol Tepi) */
+    .seq-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .seq-row-card {
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 8px 10px;
+      background: #f8fafc;
+    }
+
+    .seq-row-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .seq-badge {
+      background: #0f4c81;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 12px;
+      min-width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .roll-controls {
+      flex: 1;
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .roll-select {
+      flex: 1;
+      padding: 7px 8px;
+      border: 1.5px solid #0284c7;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #0f172a;
+      background: #ffffff;
+    }
+
+    .roll-select:focus {
+      outline: 2px solid #0284c7;
+      background: #f0f9ff;
+    }
+
+    .roll-custom-input {
+      width: 110px;
+      padding: 7px 8px;
+      border: 1.5px solid #0f4c81;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #0f172a;
+      background: #f0f9ff;
+    }
+
+    .seq-sub-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .seq-sub-grid input {
+      width: 100%;
+      padding: 6px 6px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 12px;
+      text-align: center;
+      background: #ffffff;
+      color: #0f172a;
+    }
+
+    .seq-sub-grid input:focus {
+      outline: none;
+      border-color: #0284c7;
+      background: #f0f9ff;
+    }
+
+    .seq-sub-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .seq-sub-grid-2 input {
+      width: 100%;
+      padding: 6px 6px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 12px;
+      text-align: center;
+      background: #ffffff;
+      color: #0f172a;
+    }
+
+    .hint-note {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    /* Helaian Cetak Rasmi A4 (Sembunyi di Skrin Telefon, Muncul Bila Print) */
+    .print-sheet {
+      display: none;
+    }
+
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 8mm;
+      }
+
+      body {
+        background: #ffffff;
+        color: #000000;
+      }
+
+      .topbar,
+      .screen-only {
+        display: none !important;
+      }
+
+      .print-sheet {
+        display: block !important;
+        width: 100%;
+      }
+
+      .p-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 6px;
+      }
+
+      .p-title {
+        font-size: 18px;
+        font-weight: 800;
+        letter-spacing: 0.3px;
+      }
+
+      .p-brand {
+        text-align: right;
+      }
+
+      .p-logo {
+        font-size: 20px;
+        font-weight: 900;
+        letter-spacing: 1.5px;
+        color: #334155;
+      }
+
+      .p-sheet-no {
+        font-size: 11px;
+        font-weight: 700;
+        margin-top: 2px;
+      }
+
+      table.p-meta {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 10.5px;
+      }
+
+      table.p-meta td {
+        border: 1px solid #000;
+        padding: 3.5px 6px;
+        vertical-align: middle;
+      }
+
+      .p-lbl {
+        font-weight: 700;
+        background: #f8fafc;
+        white-space: nowrap;
+      }
+
+      .p-pos {
+        display: flex;
+        justify-content: space-around;
+        font-size: 11px;
+        font-weight: 700;
+        padding: 6px 4px;
+      }
+
+      .p-seq-wrap {
+        display: flex;
+        border: 1px solid #000;
+      }
+
+      .p-side-v {
+        writing-mode: vertical-rl;
+        transform: rotate(180deg);
+        font-size: 9.5px;
+        font-weight: 700;
+        border-right: 1px solid #000;
+        padding: 4px 2px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .p-side-mid {
+        writing-mode: vertical-rl;
+        transform: rotate(180deg);
+        font-size: 10px;
+        font-weight: 700;
+        border-right: 1px solid #000;
+        padding: 4px 2px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      table.p-seq {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 10px;
+      }
+
+      table.p-seq th,
+      table.p-seq td {
+        border: 1px solid #000;
+        padding: 1.5px 4px;
+        text-align: center;
+        height: 16px;
+        line-height: 1.15;
+      }
+
+      table.p-seq th {
+        background: #f8fafc;
+        font-weight: 700;
+      }
+
+      .p-sign {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+        margin-top: 10px;
+        font-size: 11px;
+        font-weight: 700;
+      }
+
+      .p-sign-val {
+        border-bottom: 1px solid #000;
+        padding: 0 4px 1px;
+        min-height: 15px;
+        display: inline-block;
+        min-width: 110px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Bar Kawalan -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-head">
+        <div class="app-title">
+          SOLMAX — Goods Loading Checklist
+          <span class="badge-ver">LC_V2.4</span>
+        </div>
+        <div class="btn-row">
+          <button class="b-sheets" id="btnSendSheets" onclick="sendToSheets()">Hantar ke Sheets</button>
+          <button class="b-save" onclick="saveDraft()">Simpan Draf</button>
+          <button class="b-print" onclick="prepareAndPrint()">Cetak / PDF A4</button>
+          <button class="b-csv" onclick="exportCSV()">CSV</button>
+          <button class="b-clear" onclick="clearAllForm()">Kosongkan</button>
+        </div>
+      </div>
+      <div class="status-bar" id="statusMsg" style="background:#1e293b; border:1px solid #334155; border-radius:6px; padding:6px 8px; margin-top:6px;">Sedia (LC_V2.4). Tekan mana-mana butang di atas untuk menguji tindak balas.</div>
+    </div>
+  </header>
+
+  <!-- Paparan Input Skrin Telefon -->
+  <main class="main-wrap screen-only">
+
+    <!-- Kad 1: Maklumat Utama & Semakan Kondisi -->
+    <section class="card">
+      <h2 class="card-title">1. Maklumat Pesanan &amp; Semakan Kondisi</h2>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="customer">Customer</label>
+          <input type="text" id="customer" placeholder="cth: Pembinaan Tetap" />
+        </div>
+        <div class="field">
+          <label for="orderRef">Order Ref. No.</label>
+          <input type="text" id="orderRef" placeholder="cth: 30078 SO" />
+        </div>
+        <div class="field">
+          <label for="destination">Destination</label>
+          <input type="text" id="destination" placeholder="cth: Pulau Indah" />
+        </div>
+        <div class="field">
+          <label for="otherInfo">Other Info.</label>
+          <input type="text" id="otherInfo" />
+        </div>
+        <div class="field">
+          <label for="transportType">Jenis Pengangkutan</label>
+          <select id="transportType">
+            <option value="Lorry No.">Lorry No.</option>
+            <option value="Container No.">Container No.</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="containerNo">Container No. / Lorry No.</label>
+          <input type="text" id="containerNo" placeholder="cth: AMD 5206" />
+        </div>
+        <div class="field">
+          <label for="sealNo">Seal No.</label>
+          <input type="text" id="sealNo" />
+        </div>
+        <div class="field">
+          <label>Sheet No.</label>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <input type="text" id="sheetNo" value="1" style="text-align:center;" />
+            <span style="font-size:12px; font-weight:700;">of</span>
+            <input type="text" id="sheetTotal" value="1" style="text-align:center;" />
+          </div>
+        </div>
+      </div>
+
+      <div class="field" style="margin-top:10px;">
+        <label for="remarks">Remarks</label>
+        <textarea id="remarks" rows="2" placeholder="Catatan tambahan jika ada..."></textarea>
+      </div>
+
+      <div class="check-grid">
+        <div class="check-box">
+          <div class="check-box-title">Container Condition Check — External</div>
+          <div class="pill-group">
+            <label class="pill"><input type="checkbox" id="extYes" onclick="exclusiveCheck('extYes','extNo')" /> Yes</label>
+            <label class="pill"><input type="checkbox" id="extNo" onclick="exclusiveCheck('extNo','extYes')" /> No</label>
+          </div>
+        </div>
+
+        <div class="check-box">
+          <div class="check-box-title">Container Condition Check — Internal</div>
+          <div class="pill-group">
+            <label class="pill"><input type="checkbox" id="intYes" onclick="exclusiveCheck('intYes','intNo')" /> Yes</label>
+            <label class="pill"><input type="checkbox" id="intNo" onclick="exclusiveCheck('intNo','intYes')" /> No</label>
+          </div>
+        </div>
+
+        <div class="check-box">
+          <div class="check-box-title">Product Condition — Label</div>
+          <div class="pill-group">
+            <label class="pill"><input type="checkbox" id="lblOk" onclick="exclusiveCheck('lblOk','lblNg')" /> Ok</label>
+            <label class="pill"><input type="checkbox" id="lblNg" onclick="exclusiveCheck('lblNg','lblOk')" /> Ng</label>
+          </div>
+        </div>
+
+        <div class="check-box">
+          <div class="check-box-title">Product Condition — Wrapper</div>
+          <div class="pill-group">
+            <label class="pill"><input type="checkbox" id="wrpOk" onclick="exclusiveCheck('wrpOk','wrpNg')" /> Ok</label>
+            <label class="pill"><input type="checkbox" id="wrpNg" onclick="exclusiveCheck('wrpNg','wrpOk')" /> Ng</label>
+          </div>
+        </div>
+
+        <div class="check-box">
+          <div class="check-box-title">Product Condition — Pallet (if applicable)</div>
+          <div class="pill-group">
+            <label class="pill"><input type="checkbox" id="palOk" onclick="exclusiveCheck('palOk','palNg')" /> Ok</label>
+            <label class="pill"><input type="checkbox" id="palNg" onclick="exclusiveCheck('palNg','palOk')" /> Ng</label>
+          </div>
+        </div>
+
+        <div class="check-box">
+          <div class="check-box-title">Product Condition — Core</div>
+          <div class="pill-group">
+            <label class="pill"><input type="checkbox" id="coreOk" onclick="exclusiveCheck('coreOk','coreNg')" /> Ok</label>
+            <label class="pill"><input type="checkbox" id="coreNg" onclick="exclusiveCheck('coreNg','coreOk')" /> Ng</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="check-box" style="margin-top:10px;">
+        <div class="check-box-title">Posisi Pemuatan dalam Kontena / Lori</div>
+        <div class="pill-group">
+          <label class="pill"><input type="checkbox" id="posBack" /> Back of Container</label>
+          <label class="pill"><input type="checkbox" id="posCenter" /> Center of Container</label>
+          <label class="pill"><input type="checkbox" id="posFront" /> Front of Container</label>
+        </div>
+      </div>
+    </section>
+
+    <!-- Kad 2: Auto-Isi Baris Berulang (Tanpa Menjana Roll No. Automatik) -->
+    <section class="card">
+      <h2 class="card-title">2. Auto-Isi Baris Berulang (Grade, Lot, Roll Size &amp; Packing)</h2>
+      <p class="hint-note">Roll No. tidak dijana secara automatik — anda boleh taip atau pilih terus pada setiap baris di jadual di bawah.</p>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="fromRow">Dari Baris (1–25)</label>
+          <input type="number" id="fromRow" min="1" max="25" value="1" />
+        </div>
+        <div class="field">
+          <label for="toRow">Hingga Baris (1–25)</label>
+          <input type="number" id="toRow" min="1" max="25" value="5" />
+        </div>
+        <div class="field">
+          <label for="autoGrade">Grade (Auto-Isi)</label>
+          <input type="text" id="autoGrade" placeholder="cth: SAD250" />
+        </div>
+        <div class="field">
+          <label for="autoLot">Prod. Lot No. (Auto-Isi)</label>
+          <input type="text" id="autoLot" placeholder="cth: V008176" />
+        </div>
+        <div class="field">
+          <label for="autoSize">Roll Size (width x length) m</label>
+          <input type="text" id="autoSize" placeholder="cth: 0.1 x 220" />
+        </div>
+        <div class="field">
+          <label for="autoPacking">Packing Checked (by SOLMAX)</label>
+          <select id="autoPacking">
+            <option value="">-- Tidak Diubah --</option>
+            <option value="Yes">Yes</option>
+            <option value="No">No</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="btn-row" style="margin-top:10px;">
+        <button class="b-auto" onclick="applyAutoFill()">Auto-Isi Baris Terpilih</button>
+      </div>
+    </section>
+
+    <!-- Kad 3: Senarai 25 Baris Loading Sequence (Mesra Telefon) -->
+    <section class="card">
+      <h2 class="card-title">3. Loading Sequence (25 Baris)</h2>
+      <p class="hint-note">Pilih terus <strong>Roll No.</strong> pada kotak pilihan biru (001-022 hingga 858-880) atau pilih <strong>Taip Manual...</strong> jika nombor khas.</p>
+      <div class="seq-list" id="seqBody">
+      <div class="seq-row-card" data-row-card="1">
+        <div class="seq-row-top">
+          <span class="seq-badge">1</span>
+          <div class="roll-controls">
+            <select class="roll-select" id="rollSel_1" onchange="handleRollSelect(1)">
+              <option value="">-- Pilih Roll No. --</option>
+            <option value="001-022">001-022</option>
+            <option value="023-044">023-044</option>
+            <option value="045-066">045-066</option>
+            <option value="067-088">067-088</option>
+            <option value="089-110">089-110</option>
+            <option value="111-132">111-132</option>
+            <option value="133-154">133-154</option>
+            <option value="155-176">155-176</option>
+            <option value="177-198">177-198</option>
+            <option value="199-220">199-220</option>
+            <option value="221-242">221-242</option>
+            <option value="243-264">243-264</option>
+            <option value="265-286">265-286</option>
+            <option value="287-308">287-308</option>
+            <option value="309-330">309-330</option>
+            <option value="331-352">331-352</option>
+            <option value="353-374">353-374</option>
+            <option value="375-396">375-396</option>
+            <option value="397-418">397-418</option>
+            <option value="419-440">419-440</option>
+            <option value="441-462">441-462</option>
+            <option value="463-484">463-484</option>
+            <option value="485-506">485-506</option>
+            <option value="507-528">507-528</option>
+            <option value="529-550">529-550</option>
+            <option value="551-572">551-572</option>
+            <option value="573-594">573-594</option>
+            <option value="595-616">595-616</option>
+            <option value="617-638">617-638</option>
+            <option value="639-660">639-660</option>
+            <option value="661-682">661-682</option>
+            <option value="683-704">683-704</option>
+            <option value="705-726">705-726</option>
+            <option value="727-748">727-748</option>
+            <option value="749-770">749-770</option>
+            <option value="771-792">771-792</option>
+            <option value="793-814">793-814</option>
+            <option value="815-836">815-836</option>
+            <option value="837-858">837-858</option>
+            <option value="858-880">858-880</option>
+            <option value="859-880">859-880</option>
+            <option value="__CUSTOM__">Taip Manual...</option>
+            </select>
+            <input type="text" class="roll-custom-input" id="rollCustom_1" data-col="rollNo" data-row="1" placeholder="Roll No." style="display:none;" oninput="saveDraft(true)" />
+          </div>
+        </div>
+        <div class="seq-sub-grid">
+          <input type="text" data-col="grade" data-row="1" placeholder="Grade" />
+          <input type="text" data-col="lot" data-row="1" placeholder="Prod. Lot No." />
+          <input type="text" data-col="rollSize" data-row="1" placeholder="Roll Size (m)" />
+        </div>
+        <div class="seq-sub-grid-2">
+          <input type="text" data-col="packing" data-row="1" placeholder="Packing (SOLMAX)" />
+          <input type="text" data-col="unpacking" data-row="1" placeholder="Unpacking (Customer)" />
+        </div>
+      </div>
+      <div class="seq-row-card" data-row-card="2">
+        <div class="seq-row-top">
+          <span class="seq-badge">2</span>
+          <div class="roll-controls">
+            <select class="roll-select" id="rollSel_2" onchange="handleRollSelect(2)">
+              <option value="">-- Pilih Roll No. --</option>
+            <option value="001-022">001-022</option>
+            <option value="023-044">023-044</option>
+            <option value="045-066">045-066</option>
+            <option value="067-088">067-088</option>
+            <option value="089-110">089-110</option>
+            <option value="111-132">111-132</option>
+            <option value="133-154">133-154</option>
+            <option value="155-176">155-176</option>
+            <option value="177-198">177-198</option>
+            <option value="199-220">199-220</option>
+            <option value="221-242">221-242</option>
+            <option value="243-264">243-264</option>
+            <option value="265-286">265-286</option>
+            <option value="287-308">287-308</option>
+            <option value="309-330">309-330</option>
+            <option value="331-352">331-352</option>
+            <option value="353-374">353-374</option>
+            <option value="375-396">375-396</option>
+            <option value="397-418">397-418</option>
+            <option value="419-440">419-440</option>
+            <option value="441-462">441-462</option>
+            <option value="463-484">463-484</option>
+            <option value="485-506">485-506</option>
+            <option value="507-528">507-528</option>
+            <option value="529-550">529-550</option>
+            <option value="551-572">551-572</option>
+            <option value="573-594">573-594</option>
+            <option value="595-616">595-616</option>
+            <option value="617-638">617-638</option>
+            <option value="639-660">639-660</option>
+            <option value="661-682">661-682</option>
+            <option value="683-704">683-704</option>
+            <option value="705-726">705-726</option>
+            <option value="727-748">727-748</option>
+            <option value="749-770">749-770</option>
+            <option value="771-792">771-792</option>
+            <option value="793-814">793-814</option>
+            <option value="815-836">815-836</option>
+            <option value="837-858">837-858</option>
+            <option value="858-880">858-880</option>
+            <option value="859-880">859-880</option>
+            <option value="__CUSTOM__">Taip Manual...</option>
+            </select>
+            <input type="text" class="roll-custom-input" id="rollCustom_2" data-col="rollNo" data-row="2" placeholder="Roll No." style="display:none;" oninput="saveDraft(true)" />
+          </div>
+        </div>
+        <div class="seq-sub-grid">
+          <input type="text" data-col="grade" data-row="2" placeholder="Grade" />
+          <input type="text" data-col="lot" data-row="2" placeholder="Prod. Lot No." />
+          <input type="text" data-col="rollSize" data-row="2" placeholder="Roll Size (m)" />
+        </div>
+        <div class="seq-sub-grid-2">
+          <input type="text" data-col="packing" data-row="2" placeholder="Packing (SOLMAX)" />
+          <input type="text" data-col="unpacking" data-row="2" placeholder="Unpacking (Customer)" />
+        </div>
+      </div>
+      <div class="seq-row-card" data-row-card="3">
+        <div class="seq-row-top">
+          <span class="seq-badge">3</span>
+          <div class="roll-controls">
+            <select class="roll-select" id="rollSel_3" onchange="handleRollSelect(3)">
+              <option value="">-- Pilih Roll No. --</option>
+            <option value="001-022">001-022</option>
+            <option value="023-044">023-044</option>
+            <option value="045-066">045-066</option>
+            <option value="067-088">067-088</option>
+            <option value="089-110">089-110</option>
+            <option value="111-132">111-132</option>
+            <option value="133-154">133-154</option>
+            <option value="155-176">155-176</option>
+            <option value="177-198">177-198</option>
+            <option value="199-220">199-220</option>
+            <option value="221-242">221-242</option>
+            <option value="243-264">243-264</option>
+            <option value="265-286">265-286</option>
+            <option value="287-308">287-308</option>
+            <option value="309-330">309-330</option>
+            <option value="331-352">331-352</option>
+            <option value="353-374">353-374</option>
+            <option value="375-396">375-396</option>
+            <option value="397-418">397-418</option>
+            <option value="419-440">419-440</option>
+            <option value="441-462">441-462</option>
+            <option value="463-484">463-484</option>
+            <option value="485-506">485-506</option>
+            <option value="507-528">507-528</option>
+            <option value="529-550">529-550</option>
+            <option value="551-572">551-572</option>
+            <option value="573-594">573-594</option>
+            <option value="595-616">595-616</option>
+            <option value="617-638">617-638</option>
+            <option value="639-660">639-660</option>
+            <option value="661-682">661-682</option>
+            <option value="683-704">683-704</option>
+            <option value="705-726">705-726</option>
+            <option value="727-748">727-748</option>
+            <option value="749-770">749-770</option>
+            <option value="771-792">771-792</option>
+            <option value="793-814">793-814</option>
+            <option value="815-836">815-836</option>
+            <option value="837-858">837-858</option>
+            <option value="858-880">858-880</option>
+            <option value="859-880">859-880</option>
+            <option value="__CUSTOM__">Taip Manual...</option>
+            </select>
+            <input type="text" class="roll-custom-input" id="rollCustom_3" data-col="rollNo" data-row="3" placeholder="Roll No." style="display:none;" oninput="saveDraft(true)" />
+          </div>
+        </div>
+        <div class="seq-sub-grid">
+          <input type="text" data-col="grade" data-row="3" placeholder="Grade" />
+          <input type="text" data-col="lot" data-row="3" placeholder="Prod. Lot No." />
+          <input type="text" data-col="rollSize" data-row="3" placeholder="Roll Size (m)" />
+        </div>
+        <div class="seq-sub-grid-2">
+          <input type="text" data-col="packing" data-row="3" placeholder="Packing (SOLMAX)" />
+          <input type="text" data-col="unpacking" data-row="3" placeholder="Unpacking (Customer)" />
+        </div>
+      </div>
+      <div class="seq-row-card" data-row-card="4">
+        <div class="seq-row-top">
+          <span class="seq-badge">4</span>
+          <div class="roll-controls">
+            <select class="roll-select" id="rollSel_4" onchange="handleRollSelect(4)">
+              <option value="">-- Pilih Roll No. --</option>
+            <option value="001-022">001-022</option>
+            <option value="023-044">023-044</option>
+            <option value="045-066">045-066</option>
+            <option value="067-088">067-088</option>
+            <option value="089-110">089-110</option>
+            <option value="111-132">111-132</option>
+            <option value="133-154">133-154</option>
+            <option value="155-176">155-176</option>
+            <option value="177-198">177-198</option>
+            <option value="199-220">199-220</option>
+            <option value="221-242">221-242</option>
+            <option value="243-264">243-264</option>
+            <option value="265-286">265-286</option>
+            <option value="287-308">287-308</option>
+            <option value="309-330">309-330</option>
+            <option value="331-352">331-352</option>
+            <option value="353-374">353-374</option>
+            <option value="375-396">375-396</option>
+            <option value="397-418">397-418</option>
+            <option value="419-440">419-440</option>
+            <option value="441-462">441-462</option>
+            <option value="463-484">463-484</option>
+            <option value="485-506">485-506</option>
+            <option value="507-528">507-528</option>
+            <option value="529-550">529-550</option>
+            <option value="551-572">551-572</option>
+            <option value="573-594">573-594</option>
+            <option value="595-616">595-616</option>
+            <option value="617-638">617-638</option>
+            <option value="639-660">639-660</option>
+            <option value="661-682">661-682</option>
+            <option value="683-704">683-704</option>
+            <option value="705-726">705-726</option>
+            <option value="727-748">727-748</option>
+            <option value="749-770">749-770</option>
+            <option value="771-792">771-792</option>
+            <option value="793-814">793-814</option>
+            <option value="815-836">815-836</option>
+            <option value="837-858">837-858</option>
+            <option value="858-880">858-880</option>
+            <option value="859-880">859-880</option>
+            <option value="__CUSTOM__">Taip Manual...</option>
+            </select>
+            <input type="text" class="roll-custom-input" id="rollCustom_4" data-col="rollNo" data-row="4" placeholder="Roll No." style="display:none;" oninput="saveDraft(true)" />
+          </div>
+        </div>
+        <div class="seq-sub-grid">
+          <input type="text" data-col="grade" data-row="4" placeholder="Grade" />
+          <input type="text" data-col="lot" data-row="4" placeholder="Prod. Lot No." />
+          <input type="text" data-col="rollSize" data-row="4" placeholder="Roll Size (m)" />
+        </div>
+        <div class="seq-sub-grid-2">
+          <input type="text" data-col="packing" data-row="4" placeholder="Packing (SOLMAX)" />
+          <input type="text" data-col="unpacking" data-row="4" placeholder="Unpacking (Customer)" />
+        </div>
+      </div>
+      <div class="seq-row-card" data-row-card="5">
+        <div class="seq-row-top">
+          <span class="seq-badge">5</span>
+          <div class="roll-controls">
+            <select class="roll-select" id="rollSel_5" onchange="handleRollSelect(5)">
+              <option value="">-- Pilih Roll No. --</option>
+            <option value="001-022">001-022</option>
+            <option value="023-044">023-044</option>
+            <option value="045-066">045-066</option>
+            <option value="067-088">067-088</option>
+            <option value="089-110">089-110</option>
+            <option value="111-132">111-132</option>
+            <option value="133-154">133-154</option>
+            <option value="155-176">155-176</option>
+            <option value="177-198">177-198</option>
+            <option value="199-220">199-220</option>
+            <option value="221-242">221-242</option>
+            <option value="243-264">243-264</option>
+            <option value="265-286">265-286</option>
+            <option value="287-308">287-308</option>
+            <option value="309-330">309-330</option>
+            <option value="331-352">331-352</option>
+            <option value="353-374">353-374</option>
+            <option value="375-396">375-396</option>
+            <option value="397-418">397-418</option>
+            <option value="419-440">419-440</option>
+            <option value="441-462">441-462</option>
+            <option value="463-484">463-484</option>
+            <option value="485-506">485-506</option>
+            <option value="507-528">507-528</option>
+            <option value="529-550">529-550</option>
+            <option value="551-572">551-572</option>
+            <option value="573-594">573-594</option>
+            <option value="595-616">595-616</option>
+            <option value="617-638">617-638</option>
+            <option value="639-660">639-660</option>
+            <option value="661-682">661-682</option>
+            <option value="683-704">683-704</option>
+            <option value="705-726">705-726</option>
+            <option value="727-748">727-748</option>
+            <option value="749-770">749-770</option>
+            <option value="771-792">771-792</option>
+            <option value="793-814">793-814</option>
+            <option value="815-836">815-836</option>
+            <option value="837-858">837-858</option>
+            <option value="858-880">858-880</option>
+            <option value="859-880">859-880</option>
+            <option value="__CUSTOM__">Taip Manual...</option>
+            </select>
+            <input type="text" class="roll-custom-input" id="rollCustom_5" data-col="rollNo" data-row="5" placeholder="Roll No." style="display:none;" oninput="saveDraft(true)" />
+          </div>
+        </div>
+        <div class="seq-sub-grid">
+          <input type="text" data-col="grade" data-row="5" placeholder="Grade" />
+          <input type="text" data-col="lot" data-row="5" placeholder="Prod. Lot No." />
+          <input type="text" data-col="rollSize" data-row="5" placeholder="Roll Size (m)" />
+        </div>
+        <div class="seq-sub-grid-2">
+          <input type="text" data-col="packing" data-row="5" placeholder="Packing (SOLMAX)" />
+          <input type="text" data-col="unpacking" data-row="5" placeholder="Unpacking (Customer)" />
+        </div>
+      </div>
+      <div class="seq-row-card" data-row-card="6">
+        <div class="seq-row-top">
+          <span class="seq-badge">6</span>
+          <div class="roll-controls">
+            <select class="roll-select" id="rollSel_6" onchange="handleRollSelect(6)">
+              <option value="">-- Pilih Roll No. --</option>
+            <option value="001-022">001-022</option>
+            <option value="023-044">023-044</option>
+            <option value="045-066">045-066</option>
+            <option value="067-088">067-088</option>
+            <option value="089-110">089-110</option>
+            <option value="111-132">111-132</option>
+            <option value="133-154">133-154</option>
+            <option value="155-176">155-176</option>
+            <option value="177-198">177-198</option>
+            <option value="199-220">199-220</option>
+            <option value="221-242">221-242</option>
+            <option value="243-264">243-264</option>
+            <option value="265-286">265-286</option>
+            <option value="287-308">287-308</option>
+            <option value="309-330">309-330</option>
+            <option value="331-352">331-352</option>
+            <option value="353-374">353-374</option>
+            <option value="375-396">375-396</option>
+            <option value="397-418">397-418</option>
+            <option value="419-440">419-440</option>
+            <option value="441-462">441-462</option>
+            <option value="463-484">463-484</option>
+            <option value="485-506">485-506</option>
+            <option value="507-528">507-528</option>
+            <option value="529-550">529-550</option>
+            <option value="551-572">551-572</option>
+            <option value="573-594">573-594</option>
+            <option value="595-616">595-616</option>
+            <option value="617-638">617-638</option>
+            <option value="639-660">639-660</option>
+            <option value="661-682">661-682</option>
+            <option value="683-704">683-704</option>
+            <option value="705-726">705-726</option>
+            <option value="727-748">727-748</option>
+            <option value="749-770">749-770</option>
+            <option value="771-792">771-792</option>
+            <option value="793-814">793-814</option>
+            <option value="815-836">815-836</option>
+            <option value="837-858">837-858</option>
+            <option value="858-880">858-880</option>
+            <option value="859-880">859-880</option>
+            <option value="__CUSTOM__">Taip Manual...</option>
+            </select>
+            <input type="text" class="roll-custom-input" id="rollCustom_6" data-col="rollNo" data-row="6" placeholder="Roll No." style="display:none;" oninput="saveDraft(true)" />
+          </div>
+        </div>
+        <div class="seq-sub-grid">
+          <input type="text" data-col="grade" data-row="6" placeholder="Grade" />
+          <input type="text" data-col="lot" data-row="6" placeholder="Prod. Lot No." />
+          <input type="text" data-col="rollSize" data-row="6" placeholder="Roll Size (m)" />
+        </div>
+        <div class="seq-sub-grid-2">
+          <input type="text" data-col="packing" data-row="6" placeholder="Packing (SOLMAX)" />
+          <input type="text" data-col="unpacking" data-row="6" placeholder="Unpacking (Customer)" />
+        </div>
+      </div>
+      <div class="seq-row-card" data-row-card="7">
+        <div class="seq-row-top">
+          <span class="seq-badge">7</span>
+          <div class="roll-controls">
+            <select class="roll-select" id="rollSel_7" onchange="handleRollSelect(7)">
+              <option value="">-- Pilih Roll No. --</option>
+            <option value="001-022">001-022</option>
+            <option value="023-044">023-044</option>
+            <option value="045-066">045-066</option>
+            <option value="067-088">067-088</option>
+            <option value="089-110">089-110</option>
+            <option value="111-132">111-132</option>
+            <option value="133-154">133-154</option>
+            <option value="155-176">155-176</option>
+            <option value="177-198">177-198</option>
+            <option value="199-220">199-220</option>
+            <option value="221-242">221-242</option>
+            <option value="243-264">243-264</option>
+            <option value="265-286">265-286</option>
+            <option value="287-308">287-308</option>
+            <option value="309-330">309-330</option>
+            <option value="331-352">331-352</option>
+            <option value="353-374">353-374</option>
+            <option value="375-396">375-396</option>
+            <option value="397-418">397-418</option>
+            <option value="419-440">419-440</option>
+            <option value="441-462">441-462</option>
+            <option value="463-484">463-484</option>
+            <option value="485-506">485-506</option>
+            <option value="507-528">507-528</option>
+            <option value="529-550">529-550</option>
+            <option value="551-572">551-572</option>
+            <option value="573-594">573-594</option>
+            <option value="595-616">595-616</option>
+            <option value="617-638">617-638</option>
+            <option value="639-660">639-660</option>
+            <option value="661-682">661-682</option>
+            <option value="683-704">683-704</option>
+            <option value="705-726">705-726</option>
+            <option value="727-748">727-748</option>
+            <option value="749-770">749-770</option>
+            <option value="771-792">771-792</option>
+            <option value="793-814">793-814</option>
+            <option value="815-836">815-836</option>
+            <option value="837-858">837-858</option>
+            <option value="858-880">858-880</option>
+            <option value="859-880">859-880</option>
+            <option value="__CUSTOM__">Taip Manual...</option>
+            </select>
+            <input type="text" class="roll-custom-input" id="rollCustom_7" data-col="rollNo" data-row="7" placeholder="Roll No." style="display:none;" oninput="saveDraft(true)" />
+          </div>
+        </div>
+        <div class="seq-sub-grid">
+          <input type="text" data-col="grade" data-row="7" placeholder="Grade" />
+          <input type="text" data-col="lot" data-row="7" placeholder="Prod. Lot No." />
+          <input type="text" data-col="rollSize" data-row="7" placeholder="Roll Size (m)" />
+        </div>
+        <div class="seq-sub-grid-2">
+          <input type="text" data-col="packing" data-row="7" placeholder="Packing (SOLMAX)" />
+          <input type="text" data-col="unpacking" data-row="7" placeholder="Unpacking (Customer)" />
+        </div>
+      </div>
+      <div class="seq-row-card" data-row-card="8">
+        <div class="seq-row-top">
+          <span class="seq-badge">8</span>
+          <div class="roll-controls">
+            <select class="roll-select" id="rollSel_8" onchange="handleRollSelect(8)">
+              <option value="">-- Pilih Roll No. --</option>
+            <option value="001-022">001-022</option>
+            <option value="023-044">023-044</option>
+            <option value="045-066">045-066</option>
+            <option value="067-088">067-088</option>
+            <option value="089-110">089-110</option>
+            <option value="111-132">111-132</option>
+            <option value="133-154">133-154</option>
+            <option value="155-176">155-176</option>
+            <option value="177-198">177-198</option>
+            <option value="199-220">199-220</option>
+            <option value="221-242">221-242</option>
+            <option value="243-264">243-264</option>
+            <option value="265-286">265-286</option>
+            <option value="287-308">287-308</option>
+            <option value="309-330">309-330</option>
+            <option value="331-352">331-352</option>
+            <option value="353-374">353-374</option>
+            <option value="375-396">375-396</option>
+            <option value="397-418">397-418</option>
+            <option value="419-440">419-440</option>
+            <option value="441-462">441-462</option>
+            <option value="463-484">463-484</option>
+            <option value="485-506">485-506</option>
+            <option value="507-528">507-528</option>
+            <option value="529-550">529-550</option>
+            <option value="551-572">551-572</option>
+            <option value="573-594">573-594</option>
+            <option value="595-616">595-616</option>
+            <option value="617-638">617-638</option>
+            <option value="639-660">639-660</option>
+            <option value="661-682">661-682</option>
+            <option value="683-704">683-704</option>
+            <option value="705-726">705-726</option>
+            <option value="727-748">727-748</option>
+            <option value="749-770">749-770</option>
+            <option value="771-792">771-792</option>
+            <option value="793-814">793-814</option>
+            <option value="815-836">815-836</option>
+            <option value="837-858">837-858</option>
+            <option value="858-880">858-880</option>
+            <option value="859-880">859-880</option>
+            <option value="__CUSTOM__">Taip Manual...</option>
+            </select>
+            <input type="text" class="roll-custom-input" id="rollCustom_8" data-col="rollNo" data-row="8" placeholder="Roll No." style="display:none;" oninput="saveDraft(true)" />
+          </div>
+        </div>
+        <div class="seq-sub-grid">
+          <input type="text" data-col="grade" data-row="8" placeholder="Grade" />
+          <input type="text" data-col="lot" data-row="8" placeholder="Prod. Lot No." />
+          <input type="text" data-col="rollSize" data-row="8" placeholder="Roll Size (m)" />
+        </div>
+        <div class="seq-sub-grid-2">
+          <input type="text" data-col="packing" data-row="8" placeholder="Packing (SOLMAX)" />
+          <input type="text" data-col="unpacking" data-row="8" placeholder="Unpacking (Customer)" />
+        </div>
+      </div>
+      <div class="seq-row-card" data-row-card="9">
+        <div class="seq-row-top">
+          <span class="seq-badge">9</span>
+          <div class="roll-controls">
+            <select class="roll-select" id="rollSel_9" onchange="handleRollSelect(9)">
+              <option value="">-- Pilih Roll No. --</option>
+            <option value="001-022">001-022</option>
+            <option value="023-044">023-044</option>
+            <option value="045-066">045-066</option>
+            <option value="067-088">067-088</option>
+            <option value="089-110">089-110</option>
+            <option value="111-132">111-132</option>
+            <option value="133-154">133-154</option>
+            <option value="155-176">155-176</option>
+            <option value="177-198">177-198</option>
+            <option value="199-220">199-220</option>
+            <option value="221-242">221-242</option>
+            <option value="243-264">243-264</option>
+            <option value="265-286">265-286</option>
+            <option value="287-308">287-308</option>
+            <option value="309-330">309-330</option>
+            <option value="331-352">331-352</option>
+            <option value="353-374">353-374</option>
+            <option value="375-396">375-396</option>
+            <option value="397-418">397-418</option>
+            <option value="419-440">419-440</option>
+            <option value="441-462">441-462</option>
+            <option value="463-484">463-484</option>
+            <option value="485-506">485-506</option>
+            <option value="507-528">507-528</option>
+            <option value="529-550">529-550</option>
+            <option value="551-572">551-572</option>
+            <option value="573-594">573-594</option>
+            <option value="595-616">595-616</option>
+            <option value="617-638">617-638</option>
+            <option value="639-660">639-660</option>
+            <option value="661-682">661-682</option>
+            <option value="683-704">683-704</option>
+            <option value="705-726">705-726</option>
+            <option value="727-748">727-748</option>
+            <option value="749-770">749-770</option>
+            <option value="771-792">771-792</option>
+            <option value="793-814">793-814</option>
+            <option value="815-836">815-836</option>
+            <option value="837-858">837-858</option>
+            <option value="858-880">858-880</option>
+            <option value="859-880">859-880</option>
+            <option value="__CUSTOM__">Taip Manual...</option>
+            </select>
+            <input type="text" class="roll-custom-input" id="rollCustom_9" data-col="rollNo" data-row="9" placeholder="Roll No." style="display:none;" oninput="saveDraft(true)" />
+          </div>
+        </div>
+        <div class="seq-sub-grid">
+          <input type="text" data-col="grade" data-row="9" placeholder="Grade" />
+          <input type="text" data-col="lot" data-row="9" placeholder="Prod. Lot No." />
+          <input type="text" data-col="rollSize" data-row="9" placeholder="Roll Size (m)" />
+        </div>
+        <div class="seq-sub-grid-2">
+          <input type="text" data-col="packing" data-row="9" placeholder="Packing (SOLMAX)" />
+          <input type="text" data-col="unpacking" data-row="9" placeholder="Unpacking (Customer)" />
+        </div>
+      </div>
+      <div class="seq-row-card" data-row-card="10">
+        <div class="seq-row-top">
+          <span class="seq-badge">10</span>
+          <div class="roll-controls">
+            <select class="roll-select" id="rollSel_10" onchange="handleRollSelect(10)">
+              <option value="">-- Pilih Roll No. --</option>
+            <option value="001-022">001-022</option>
+            <option value="023-044">023-044</option>
+            <option value="045-066">045-066</option>
+            <option value="067-088">067-088</option>
+            <option value="089-110">089-110</option>
+            <option value="111-132">111-132</option>
+            <option value="133-154">133-154</option>
+            <option value="155-176">155-176</option>
+            <option value="177-198">177-198</option>
+            <option value="199-220">199-220</option>
+            <option value="221-242">221-242</option>
+            <option value="243-264">243-264</option>
+            <option value="265-286">265-286</option>
+            <option value="287-308">287-308</option>
+            <option value="309-330">309-330</option>
+            <option value="331-352">331-352</option>
+            <option value="353-374">353-374</option>
+            <option value="375-396">375-396</option>
+            <option value="397-418">397-418</option>
+            <option value="419-440">419-440</option>
+            <option value="441-462">441-462</option>
+            <option value="463-484">463-484</option>
+            <option value="485-506">485-506</option>
+            <option value="507-528">507-528</option>
+            <option value="529-550">529-550</option>
+            <option value="551-572">551-572</option>
+            <option value="573-594">573-594</option>
+            <option value="595-616">595-616</option>
+            <option value="617-638">617-638</option>
+            <option value="639-660">639-660</option>
+            <option value="661-682">661-682</option>
+            <option value="683-704">683-704</option>
+            <option value="705-726">705-726</option>
+            <option value="727-748">727-748</option>
+            <option value="749-770">749-770</option>
+            <option value="771-792">771-792</option>
+            <option value="793-814">793-814</option>
+            <option value="815-836">815-836</option>
+            <option value="837-858">837-858</option>
+            <option value="858-880">858-880</option>
+            <option value="859-880">859-880</option>
+            <option value="__CUSTOM__">Taip Manual...</option>
+            </select>
+            <input type="text" class="roll-custom-input" id="rollCustom_10" data-col="rollNo" data-row="10" placeholder="Roll No." style="display:none;" oninput="saveDraft(true)" />
+          </div>
+        </div>
+        <div class="seq-sub-grid">
+          <input type="text" data-col="grade" data-row="10" placeholder="Grade" />
+          <input type="text" data-col="lot" data-row="10" placeholder="Prod. Lot No." />
+          <input type="text" data-col="rollSize" data-row="10" placeholder="Roll Size (m)" />
+        </div>
+        <div class="seq-sub-grid-2">
+          <input type="text" data-col="packing" data-row="10" placeholder="Packing (SOLMAX)" />
+          <input type="text" data-col="unpacking" data-row="10" placeholder="Unpacking (Customer)" />
+        </div>
+      </div>
+      <div class="seq-row-card" data-row-card="11">
+        <div class="seq-row-top">
+          <span class="seq-badge">11</span>
+          <div class="roll-controls">
+            <select class="roll-select" id="rollSel_11" onchange="handleRollSelect(11)">
+              <option value="">-- Pilih Roll No. --</option>
+            <option value="001-022">001-022</option>
+            <option value="023-044">023-044</option>
+            <option value="045-066">045-066</option>
+            <option value="067-088">067-088</option>
+            <option value="089-110">089-110</option>
+            <option value="111-132">111-132</option>
+            <option value="133-154">133-154</option>
+            <option value="155-176">155-176</option>
+            <option value="177-198">177-198</option>
+            <option value="199-220">199-220</option>
+            <option value="221-242">221-242</option>
+            <option value="243-264">243-264</option>
+            <option value="265-286">265-286</option>
+            <option value="287-308">287-308</option>
+            <option value="309-330">309-330</option>
+            <option value="331-352">331-352</option>
+            <option value="353-374">353-374</option>
+            <option value="375-396">375-396</option>
+            <option value="397-418">397-418</option>
+            <option value="419-440">419-440</option>
+            <option value="441-462">441-462</option>
+            <option value="463-484">463-484</option>
+            <option value="485-506">485-506</option>
+            <option value="507-528">507-528</option>
+            <option value="529-550">529-550</option>
+            <option value="551-572">551-572</option>
+            <option value="573-594">573-594</option>
+            <option value="595-616">595-616</option>
+            <option value="617-638">617-638</option>
+            <option value="639-660">639-660</option>
+            <option value="661-682">661-682</option>
+            <option value="683-704">683-704</option>
+            <option value="705-726">705-726</option>
+            <option value="727-748">727-748</option>
+            <option value="749-770">749-770</option>
+            <option value="771-792">771-792</option>
+            <option value="793-814">793-814</option>
+            <option value="815-836">815-836</option>
+            <option value="837-858">837-858</option>
+            <option value="858-880">858-880</option>
+            <option value="859-880">859-880</option>
+            <option value="__CUSTOM__">Taip Manual...</option>
+            </select>
+            <input type="text" class="roll-custom-input" id="rollCustom_11" data-col="rollNo" data-row="11" placeholder="Roll No." style="display:none;" oninput="saveDraft(true)" />
+          </div>
+        </div>
+        <div class="seq-sub-grid">
+          <input type="text" data-col="grade" data-row="11" placeholder="Grade" />
+          <input type="text" data-col="lot" data-row="11" placeholder="Prod. Lot No." />
+          <input type="text" data-col="rollSize" data-row="11" placeholder="Roll Size (m)" />
+        </div>
+        <div class="seq-sub-grid-2">
+          <input type="text" data-col="packing" data-row="11" placeholder="Packing (SOLMAX)" />
+          <input type="text" data-col="unpacking" data-row="11" placeholder="Unpacking (Customer)" />
+        </div>
+      </div>
+      <div class="seq-row-card" data-row-card="12">
+        <div class="seq-row-top">
+          <span class="seq-badge">12</span>
+          <div class="roll-controls">
+            <select class="roll-select" id="rollSel_12" onchange="handleRollSelect(12)">
+              <option value="">-- Pilih Roll No. --</option>
+            <option value="001-022">001-022</option>
+            <option value="023-044">023-044</option>
+            <option value="045-066">045-066</option>
+            <option value="067-088">067-088</option>
+            <option value="089-110">089-110</option>
+            <option value="111-132">111-132</option>
+            <option value="133-154">133-154</option>
+            <option value="155-176">155-176</option>
+            <option value="177-198">177-198</option>
+            <option value="199-220">199-220</option>
+            <option value="221-242">221-242</option>
+            <option value="243-264">243-264</option>
+            <option value="265-286">265-286</option>
+            <option value="287-308">287-308</option>
+            <option value="309-330">309-330</option>
+            <option value="331-352">331-352</option>
+            <option value="353-374">353-374</option>
+            <option value="375-396">375-396</option>
+            <option value="397-418">397-418</option>
+            <option value="419-440">419-440</option>
+            <option value="441-462">441-462</option>
+            <option value="463-484">463-484</option>
+            <option value="485-506">485-506</option>
+            <option value="507-528">507-528</option>
+            <option value="529-550">529-550</option>
+            <option value="551-572">551-572</option>
+            <option value="573-594">573-594</option>
+            <option value="595-616">595-616</option>
+            <option value="617-638">617-638</option>
+            <option value="639-660">639-660</option>
+            <option value="661-682">661-682</option>
+            <option value="683-704">683-704</option>
+            <option value="705-726">705-726</option>
+            <option value="727-748">727-748</option>
+            <option value="749-770">749-770</option>
+            <option value="771-792">771-792</option>
+            <option value="793-814">793-814</option>
+            <option value="815-836">815-836</option>
+            <option value="837-858">837-858</option>
+            <option value="858-880">858-880</option>
+            <option value="859-880">859-880</option>
+            <option value="__CUSTOM__">Taip Manual...</option>
+            </select>
+            <input type="text" class="roll-custom-input" id="rollCustom_12" data-col="rollNo" data-row="12" placeholder="Roll No." style="display:none;" oninput="saveDraft(true)" />
+          </div>
+        </div>
+        <div class="seq-sub-grid">
+          <input type="text" data-col="grade" data-row="12" placeholder="Grade" />
+          <input type="text" data-col="lot" data-row="12" placeholder="Prod. Lot No." />
+          <input type="text" data-col="rollSize" data-row="12" placeholder="Roll Size (m)" />
+        </div>
+        <div class="seq-sub-grid-2">
+          <input type="text" data-col="packing" data-row="12" placeholder="Packing (SOLMAX)" />
+          <input type="text" data-col="unpacking" data-row="12" placeholder="Unpacking (Customer)" />
+        </div>
+      </div>
+      <div class="seq-row-card" data-row-card="13">
+        <div class="seq-row-top">
+          <span class="seq-badge">13</span>
+          <div class="roll-controls">
+            <select class="roll-select" id="rollSel_13" onchange="handleRollSelect(13)">
+              <option value="">-- Pilih Roll No. --</option>
+            <option value="001-022">001-022</option>
+            <option value="023-044">023-044</option>
+            <option value="045-066">045-066</option>
+            <option value="067-088">067-088</option>
+            <option value="089-110">089-110</option>
+            <option value="111-132">111-132</option>
+            <option value="133-154">133-154</option>
+            <option value="155-176">155-176</option>
+            <option value="177-198">177-198</option>
+            <option value="199-220">199-220</option>
+            <option value="221-242">221-242</option>
+            <option value="243-264">243-264</option>
+            <option value="265-286">265-286</option>
+            <option value="287-308">287-308</option>
+            <option value="309-330">309-330</option>
+            <option value="331-352">331-352</option>
+            <option value="353-374">353-374</option>
+            <option value="375-396">375-396</option>
+            <option value="397-418">397-418</option>
+            <option value="419-440">419-440</option>
+            <option value="441-462">441-462</option>
+            <option value="463-484">463-484</option>
+            <option value="485-506">485-506</option>
+            <option value="507-528">507-528</option>
+            <option value="529-550">529-550</option>
+            <option value="551-572">551-572</option>
+            <option value="573-594">573-594</option>
+            <option value="595-616">595-616</option>
+            <option value="617-638">617-638</option>
+            <option value="639-660">639-660</option>
+            <option value="661-682">661-682</option>
+            <option value="683-704">683-704</option>
+            <option value="705-726">705-726</option>
+            <option value="727-748">727-748</option>
+            <option value="749-770">749-770</option>
+            <option value="771-792">771-792</option>
+            <option value="793-814">793-814</option>
+            <option value="815-836">815-836</option>
+            <option value="837-858">837-858</option>
+            <option value="858-880">858-880</option>
+            <option value="859-880">859-880</option>
+            <option value="__CUSTOM__">Taip Manual...</option>
+            </select>
+            <input type="text" class="roll-custom-input" id="rollCustom_13" data-col="rollNo" data-row="13" placeholder="Roll No." style="display:none;" oninput="saveDraft(true)" />
+          </div>
+        </div>
+        <div class="seq-sub-grid">
+          <input type="text" data-col="grade" data-row="13" placeholder="Grade" />
+          <input type="text" data-col="lot" data-row="13" placeholder="Prod. Lot No." />
+          <input type="text" data-col="rollSize" data-row="13" placeholder="Roll Size (m)" />
+        </div>
+        <div class="seq-sub-grid-2">
+          <input type="text" data-col="packing" data-row="13" placeholder="Packing (SOLMAX)" />
+          <input type="text" data-col="unpacking" data-row="13" placeholder="Unpacking (Customer)" />
+        </div>
+      </div>
+      <div class="seq-row-card" data-row-card="14">
+        <div class="seq-row-top">
+          <span class="seq-badge">14</span>
+          <div class="roll-controls">
+            <select class="roll-select" id="rollSel_14" onchange="handleRollSelect(14)">
+              <option value="">-- Pilih Roll No. --</option>
+            <option value="001-022">001-022</option>
+            <option value="023-044">023-044</option>
+            <option value="045-066">045-066</option>
+            <option value="067-088">067-088</option>
+            <option value="089-110">089-110</option>
+            <option value="111-132">111-132</option>
+            <option value="133-154">133-154</option>
+            <option value="155-176">155-176</option>
+            <option value="177-198">177-198</option>
+            <option value="199-220">199-220</option>
+            <option value="221-242">221-242</option>
+            <option value="243-264">243-264</option>
+            <option value="265-286">265-286</option>
+            <option value="287-308">287-308</option>
+            <option value="309-330">309-330</option>
+            <option value="331-352">331-352</option>
+            <option value="353-374">353-374</option>
+            <option value="375-396">375-396</option>
+            <option value="397-418">397-418</option>
+            <option value="419-440">419-440</option>
+            <option value="441-462">441-462</option>
+            <option value="463-484">463-484</option>
+            <option value="485-506">485-506</option>
+            <option value="507-528">507-528</option>
+            <option value="529-550">529-550</option>
+            <option value="551-572">551-572</option>
+            <option value="573-594">573-594</option>
+            <option value="595-616">595-616</option>
+            <option value="617-638">617-638</option>
+            <option value="639-660">639-660</option>
+            <option value="661-682">661-682</option>
+            <option value="683-704">683-704</option>
+            <option value="705-726">705-726</option>
+            <option value="727-748">727-748</option>
+            <option value="749-770">749-770</option>
+            <option value="771-792">771-792</option>
+            <option value="793-814">793-814</option>
+            <option value="815-836">815-836</option>
+            <option value="837-858">837-858</option>
+            <option value="858-880">858-880</option>
+            <option value="859-880">859-880</option>
+            <option value="__CUSTOM__">Taip Manual...</option>
+            </select>
+            <input type="text" class="roll-custom-input" id="rollCustom_14" data-col="rollNo" data-row="14" placeholder="Roll No." style="display:none;" oninput="saveDraft(true)" />
+          </div>
+        </div>
+        <div class="seq-sub-grid">
+          <input type="text" data-col="grade" data-row="14" placeholder="Grade" />
+          <input type="text" data-col="lot" data-row="14" placeholder="Prod. Lot No." />
+          <input type="text" data-col="rollSize" data-row="14" placeholder="Roll Size (m)" />
+        </div>
+        <div class="seq-sub-grid-2">
+          <input type="text" data-col="packing" data-row="14" placeholder="Packing (SOLMAX)" />
+          <input type="text" data-col="unpacking" data-row="14" placeholder="Unpacking (Customer)" />
+        </div>
+      </div>
+      <div class="seq-row-card" data-row-card="15">
+        <div class="seq-row-top">
+          <span class="seq-badge">15</span>
+          <div class="roll-controls">
+            <select class="roll-select" id="rollSel_15" onchange="handleRollSelect(15)">
+              <option value="">-- Pilih Roll No. --</option>
+            <option value="001-022">001-022</option>
+            <option value="023-044">023-044</option>
+            <option value="045-066">045-066</option>
+            <option value="067-088">067-088</option>
+            <option value="089-110">089-110</option>
+            <option value="111-132">111-132</option>
+            <option value="133-154">133-154</option>
+            <option value="155-176">155-176</option>
+            <option value="177-198">177-198</option>
+            <option value="199-220">199-220</option>
+            <option value="221-242">221-242</option>
+            <option value="243-264">243-264</option>
+            <option value="265-286">265-286</option>
+            <option value="287-308">287-308</option>
+            <option value="309-330">309-330</option>
+            <option value="331-352">331-352</option>
+            <option value="353-374">353-374</option>
+            <option value="375-396">375-396</option>
+            <option value="397-418">397-418</option>
+            <option value="419-440">419-440</option>
+            <option value="441-462">441-462</option>
+            <option value="463-484">463-484</option>
+            <option value="485-506">485-506</option>
+            <option value="507-528">507-528</option>
+            <option value="529-550">529-550</option>
+            <option value="551-572">551-572</option>
+            <option value="573-594">573-594</option>
+            <option value="595-616">595-616</option>
+            <option value="617-638">617-638</option>
+            <option value="639-660">639-660</option>
+            <option value="661-682">661-682</option>
+            <option value="683-704">683-704</option>
+            <option value="705-726">705-726</option>
+            <option value="727-748">727-748</option>
+            <option value="749-770">749-770</option>
+            <option value="771-792">771-792</option>
+            <option value="793-814">793-814</option>
+            <option value="815-836">815-836</option>
+            <option value="837-858">837-858</option>
+            <option value="858-880">858-880</option>
+            <option value="859-880">859-880</option>
+            <option value="__CUSTOM__">Taip Manual...</option>
+            </select>
+            <input type="text" class="roll-custom-input" id="rollCustom_15" data-col="rollNo" data-row="15" placeholder="Roll No." style="display:none;" oninput="saveDraft(true)" />
+          </div>
+        </div>
+        <div class="seq-sub-grid">
+          <input type="text" data-col="grade" data-row="15" placeholder="Grade" />
+          <input type="text" data-col="lot" data-row="15" placeholder="Prod. Lot No." />
+          <input type="text" data-col="rollSize" data-row="15" placeholder="Roll Size (m)" />
+        </div>
+        <div class="seq-sub-grid-2">
+          <input type="text" data-col="packing" data-row="15" placeholder="Packing (SOLMAX)" />
+          <input type="text" data-col="unpacking" data-row="15" placeholder="Unpacking (Customer)" />
+        </div>
+      </div>
+      <div class="seq-row-card" data-row-card="16">
+        <div class="seq-row-top">
+          <span class="seq-badge">16</span>
+          <div class="roll-controls">
+            <select class="roll-select" id="rollSel_16" onchange="handleRollSelect(16)">
+              <option value="">-- Pilih Roll No. --</option>
+            <option value="001-022">001-022</option>
+            <option value="023-044">023-044</option>
+            <option value="045-066">045-066</option>
+            <option value="067-088">067-088</option>
+            <option value="089-110">089-110</option>
+            <option value="111-132">111-132</option>
+            <option value="133-154">133-154</option>
+            <option value="155-176">155-176</option>
+            <option value="177-198">177-198</option>
+            <option value="199-220">199-220</option>
+            <option value="221-242">221-242</option>
+            <option value="243-264">243-264</option>
+            <option value="265-286">265-286</option>
+            <option value="287-308">287-308</option>
+            <option value="309-330">309-330</option>
+            <option value="331-352">331-352</option>
+            <option value="353-374">353-374</option>
+            <option value="375-396">375-396</option>
+            <option value="397-418">397-418</option>
+            <option value="419-440">419-440</option>
+            <option value="441-462">441-462</option>
+            <option value="463-484">463-484</option>
+            <option value="485-506">485-506</option>
+            <option value="507-528">507-528</option>
+            <option value="529-550">529-550</option>
+            <option value="551-572">551-572</option>
+            <option value="573-594">573-594</option>
+            <option value="595-616">595-616</option>
+            <option value="617-638">617-638</option>
+            <option value="639-660">639-660</option>
+            <option value="661-682">661-682</option>
+            <option value="683-704">683-704</option>
+            <option value="705-726">705-726</option>
+            <option value="727-748">727-748</option>
+            <option value="749-770">749-770</option>
+            <option value="771-792">771-792</option>
+            <option value="793-814">793-814</option>
+            <option value="815-836">815-836</option>
+            <option value="837-858">837-858</option>
+            <option value="858-880">858-880</option>
+            <option value="859-880">859-880</option>
+            <option value="__CUSTOM__">Taip Manual...</option>
+            </select>
+            <input type="text" class="roll-custom-input" id="rollCustom_16" data-col="rollNo" data-row="16" placeholder="Roll No." style="display:none;" oninput="saveDraft(true)" />
+          </div>
+        </div>
+        <div class="seq-sub-grid">
+          <input type="text" data-col="grade" data-row="16" placeholder="Grade" />
+          <input type="text" data-col="lot" data-row="16" placeholder="Prod. Lot No." />
+          <input type="text" data-col="rollSize" data-row="16" placeholder="Roll Size (m)" />
+        </div>
+        <div class="seq-sub-grid-2">
+          <input type="text" data-col="packing" data-row="16" placeholder="Packing (SOLMAX)" />
+          <input type="text" data-col="unpacking" data-row="16" placeholder="Unpacking (Customer)" />
+        </div>
+      </div>
+      <div class="seq-row-card" data-row-card="17">
+        <div class="seq-row-top">
+          <span class="seq-badge">17</span>
+          <div class="roll-controls">
+            <select class="roll-select" id="rollSel_17" onchange="handleRollSelect(17)">
+              <option value="">-- Pilih Roll No. --</option>
+            <option value="001-022">001-022</option>
+            <option value="023-044">023-044</option>
+            <option value="045-066">045-066</option>
+            <option value="067-088">067-088</option>
+            <option value="089-110">089-110</option>
+            <option value="111-132">111-132</option>
+            <option value="133-154">133-154</option>
+            <option value="155-176">155-176</option>
+            <option value="177-198">177-198</option>
+            <option value="199-220">199-220</option>
+            <option value="221-242">221-242</option>
+            <option value="243-264">243-264</option>
+            <option value="265-286">265-286</option>
+            <option value="287-308">287-308</option>
+            <option value="309-330">309-330</option>
+            <option value="331-352">331-352</option>
+            <option value="353-374">353-374</option>
+            <option value="375-396">375-396</option>
+            <option value="397-418">397-418</option>
+            <option value="419-440">419-440</option>
+            <option value="441-462">441-462</option>
+            <option value="463-484">463-484</option>
+            <option value="485-506">485-506</option>
+            <option value="507-528">507-528</option>
+            <option value="529-550">529-550</option>
+            <option value="551-572">551-572</option>
+            <option value="573-594">573-594</option>
+            <option value="595-616">595-616</option>
+            <option value="617-638">617-638</option>
+            <option value="639-660">639-660</option>
+            <option value="661-682">661-682</option>
+            <option value="683-704">683-704</option>
+            <option value="705-726">705-726</option>
+            <option value="727-748">727-748</option>
+            <option value="749-770">749-770</option>
+            <option value="771-792">771-792</option>
+            <option value="793-814">793-814</option>
+            <option value="815-836">815-836</option>
+            <option value="837-858">837-858</option>
+            <option value="858-880">858-880</option>
+            <option value="859-880">859-880</option>
+            <option value="__CUSTOM__">Taip Manual...</option>
+            </select>
+            <input type="text" class="roll-custom-input" id="rollCustom_17" data-col="rollNo" data-row="17" placeholder="Roll No." style="display:none;" oninput="saveDraft(true)" />
+          </div>
+        </div>
+        <div class="seq-sub-grid">
+          <input type="text" data-col="grade" data-row="17" placeholder="Grade" />
+          <input type="text" data-col="lot" data-row="17" placeholder="Prod. Lot No." />
+          <input type="text" data-col="rollSize" data-row="17" placeholder="Roll Size (m)" />
+        </div>
+        <div class="seq-sub-grid-2">
+          <input type="text" data-col="packing" data-row="17" placeholder="Packing (SOLMAX)" />
+          <input type="text" data-col="unpacking" data-row="17" placeholder="Unpacking (Customer)" />
+        </div>
+      </div>
+      <div class="seq-row-card" data-row-card="18">
+        <div class="seq-row-top">
+          <span class="seq-badge">18</span>
+          <div class="roll-controls">
+            <select class="roll-select" id="rollSel_18" onchange="handleRollSelect(18)">
+              <option value="">-- Pilih Roll No. --</option>
+            <option value="001-022">001-022</option>
+            <option value="023-044">023-044</option>
+            <option value="045-066">045-066</option>
+            <option value="067-088">067-088</option>
+            <option value="089-110">089-110</option>
+            <option value="111-132">111-132</option>
+            <option value="133-154">133-154</option>
+            <option value="155-176">155-176</option>
+            <option value="177-198">177-198</option>
+            <option value="199-220">199-220</option>
+            <option value="221-242">221-242</option>
+            <option value="243-264">243-264</option>
+            <option value="265-286">265-286</option>
+            <option value="287-308">287-308</option>
+            <option value="309-330">309-330</option>
+            <option value="331-352">331-352</option>
+            <option value="353-374">353-374</option>
+            <option value="375-396">375-396</option>
+            <option value="397-418">397-418</option>
+            <option value="419-440">419-440</option>
+            <option value="441-462">441-462</option>
+            <option value="463-484">463-484</option>
+            <option value="485-506">485-506</option>
+            <option value="507-528">507-528</option>
+            <option value="529-550">529-550</option>
+            <option value="551-572">551-572</option>
+            <option value="573-594">573-594</option>
+            <option value="595-616">595-616</option>
+            <option value="617-638">617-638</option>
+            <option value="639-660">639-660</option>
+            <option value="661-682">661-682</option>
+            <option value="683-704">683-704</option>
+            <option value="705-726">705-726</option>
+            <option value="727-748">727-748</option>
+            <option value="749-770">749-770</option>
+            <option value="771-792">771-792</option>
+            <option value="793-814">793-814</option>
+            <option value="815-836">815-836</option>
+            <option value="837-858">837-858</option>
+            <option value="858-880">858-880</option>
+            <option value="859-880">859-880</option>
+            <option value="__CUSTOM__">Taip Manual...</option>
+            </select>
+            <input type="text" class="roll-custom-input" id="rollCustom_18" data-col="rollNo" data-row="18" placeholder="Roll No." style="display:none;" oninput="saveDraft(true)" />
+          </div>
+        </div>
+        <div class="seq-sub-grid">
+          <input type="text" data-col="grade" data-row="18" placeholder="Grade" />
+          <input type="text" data-col="lot" data-row="18" placeholder="Prod. Lot No." />
+          <input type="text" data-col="rollSize" data-row="18" placeholder="Roll Size (m)" />
+        </div>
+        <div class="seq-sub-grid-2">
+          <input type="text" data-col="packing" data-row="18" placeholder="Packing (SOLMAX)" />
+          <input type="text" data-col="unpacking" data-row="18" placeholder="Unpacking (Customer)" />
+        </div>
+      </div>
+      <div class="seq-row-card" data-row-card="19">
+        <div class="seq-row-top">
+          <span class="seq-badge">19</span>
+          <div class="roll-controls">
+            <select class="roll-select" id="rollSel_19" onchange="handleRollSelect(19)">
+              <option value="">-- Pilih Roll No. --</option>
+            <option value="001-022">001-022</option>
+            <option value="023-044">023-044</option>
+            <option value="045-066">045-066</option>
+            <option value="067-088">067-088</option>
+            <option value="089-110">089-110</option>
+            <option value="111-132">111-132</option>
+            <option value="133-154">133-154</option>
+            <option value="155-176">155-176</option>
+            <option value="177-198">177-198</option>
+            <option value="199-220">199-220</option>
+            <option value="221-242">221-242</option>
+            <option value="243-264">243-264</option>
+            <option value="265-286">265-286</option>
+            <option value="287-308">287-308</option>
+            <option value="309-330">309-330</option>
+            <option value="331-352">331-352</option>
+            <option value="353-374">353-374</option>
+            <option value="375-396">375-396</option>
+            <option value="397-418">397-418</option>
+            <option value="419-440">419-440</option>
+            <option value="441-462">441-462</option>
+            <option value="463-484">463-484</option>
+            <option value="485-506">485-506</option>
+            <option value="507-528">507-528</option>
+            <option value="529-550">529-550</option>
+            <option value="551-572">551-572</option>
+            <option value="573-594">573-594</option>
+            <option value="595-616">595-616</option>
+            <option value="617-638">617-638</option>
+            <option value="639-660">639-660</option>
+            <option value="661-682">661-682</option>
+            <option value="683-704">683-704</option>
+            <option value="705-726">705-726</option>
+            <option value="727-748">727-748</option>
+            <option value="749-770">749-770</option>
+            <option value="771-792">771-792</option>
+            <option value="793-814">793-814</option>
+            <option value="815-836">815-836</option>
+            <option value="837-858">837-858</option>
+            <option value="858-880">858-880</option>
+            <option value="859-880">859-880</option>
+            <option value="__CUSTOM__">Taip Manual...</option>
+            </select>
+            <input type="text" class="roll-custom-input" id="rollCustom_19" data-col="rollNo" data-row="19" placeholder="Roll No." style="display:none;" oninput="saveDraft(true)" />
+          </div>
+        </div>
+        <div class="seq-sub-grid">
+          <input type="text" data-col="grade" data-row="19" placeholder="Grade" />
+          <input type="text" data-col="lot" data-row="19" placeholder="Prod. Lot No." />
+          <input type="text" data-col="rollSize" data-row="19" placeholder="Roll Size (m)" />
+        </div>
+        <div class="seq-sub-grid-2">
+          <input type="text" data-col="packing" data-row="19" placeholder="Packing (SOLMAX)" />
+          <input type="text" data-col="unpacking" data-row="19" placeholder="Unpacking (Customer)" />
+        </div>
+      </div>
+      <div class="seq-row-card" data-row-card="20">
+        <div class="seq-row-top">
+          <span class="seq-badge">20</span>
+          <div class="roll-controls">
+            <select class="roll-select" id="rollSel_20" onchange="handleRollSelect(20)">
+              <option value="">-- Pilih Roll No. --</option>
+            <option value="001-022">001-022</option>
+            <option value="023-044">023-044</option>
+            <option value="045-066">045-066</option>
+            <option value="067-088">067-088</option>
+            <option value="089-110">089-110</option>
+            <option value="111-132">111-132</option>
+            <option value="133-154">133-154</option>
+            <option value="155-176">155-176</option>
+            <option value="177-198">177-198</option>
+            <option value="199-220">199-220</option>
+            <option value="221-242">221-242</option>
+            <option value="243-264">243-264</option>
+            <option value="265-286">265-286</option>
+            <option value="287-308">287-308</option>
+            <option value="309-330">309-330</option>
+            <option value="331-352">331-352</option>
+            <option value="353-374">353-374</option>
+            <option value="375-396">375-396</option>
+            <option value="397-418">397-418</option>
+            <option value="419-440">419-440</option>
+            <option value="441-462">441-462</option>
+            <option value="463-484">463-484</option>
+            <option value="485-506">485-506</option>
+            <option value="507-528">507-528</option>
+            <option value="529-550">529-550</option>
+            <option value="551-572">551-572</option>
+            <option value="573-594">573-594</option>
+            <option value="595-616">595-616</option>
+            <option value="617-638">617-638</option>
+            <option value="639-660">639-660</option>
+            <option value="661-682">661-682</option>
+            <option value="683-704">683-704</option>
+            <option value="705-726">705-726</option>
+            <option value="727-748">727-748</option>
+            <option value="749-770">749-770</option>
+            <option value="771-792">771-792</option>
+            <option value="793-814">793-814</option>
+            <option value="815-836">815-836</option>
+            <option value="837-858">837-858</option>
+            <option value="858-880">858-880</option>
+            <option value="859-880">859-880</option>
+            <option value="__CUSTOM__">Taip Manual...</option>
+            </select>
+            <input type="text" class="roll-custom-input" id="rollCustom_20" data-col="rollNo" data-row="20" placeholder="Roll No." style="display:none;" oninput="saveDraft(true)" />
+          </div>
+        </div>
+        <div class="seq-sub-grid">
+          <input type="text" data-col="grade" data-row="20" placeholder="Grade" />
+          <input type="text" data-col="lot" data-row="20" placeholder="Prod. Lot No." />
+          <input type="text" data-col="rollSize" data-row="20" placeholder="Roll Size (m)" />
+        </div>
+        <div class="seq-sub-grid-2">
+          <input type="text" data-col="packing" data-row="20" placeholder="Packing (SOLMAX)" />
+          <input type="text" data-col="unpacking" data-row="20" placeholder="Unpacking (Customer)" />
+        </div>
+      </div>
+      <div class="seq-row-card" data-row-card="21">
+        <div class="seq-row-top">
+          <span class="seq-badge">21</span>
+          <div class="roll-controls">
+            <select class="roll-select" id="rollSel_21" onchange="handleRollSelect(21)">
+              <option value="">-- Pilih Roll No. --</option>
+            <option value="001-022">001-022</option>
+            <option value="023-044">023-044</option>
+            <option value="045-066">045-066</option>
+            <option value="067-088">067-088</option>
+            <option value="089-110">089-110</option>
+            <option value="111-132">111-132</option>
+            <option value="133-154">133-154</option>
+            <option value="155-176">155-176</option>
+            <option value="177-198">177-198</option>
+            <option value="199-220">199-220</option>
+            <option value="221-242">221-242</option>
+            <option value="243-264">243-264</option>
+            <option value="265-286">265-286</option>
+            <option value="287-308">287-308</option>
+            <option value="309-330">309-330</option>
+            <option value="331-352">331-352</option>
+            <option value="353-374">353-374</option>
+            <option value="375-396">375-396</option>
+            <option value="397-418">397-418</option>
+            <option value="419-440">419-440</option>
+            <option value="441-462">441-462</option>
+            <option value="463-484">463-484</option>
+            <option value="485-506">485-506</option>
+            <option value="507-528">507-528</option>
+            <option value="529-550">529-550</option>
+            <option value="551-572">551-572</option>
+            <option value="573-594">573-594</option>
+            <option value="595-616">595-616</option>
+            <option value="617-638">617-638</option>
+            <option value="639-660">639-660</option>
+            <option value="661-682">661-682</option>
+            <option value="683-704">683-704</option>
+            <option value="705-726">705-726</option>
+            <option value="727-748">727-748</option>
+            <option value="749-770">749-770</option>
+            <option value="771-792">771-792</option>
+            <option value="793-814">793-814</option>
+            <option value="815-836">815-836</option>
+            <option value="837-858">837-858</option>
+            <option value="858-880">858-880</option>
+            <option value="859-880">859-880</option>
+            <option value="__CUSTOM__">Taip Manual...</option>
+            </select>
+            <input type="text" class="roll-custom-input" id="rollCustom_21" data-col="rollNo" data-row="21" placeholder="Roll No." style="display:none;" oninput="saveDraft(true)" />
+          </div>
+        </div>
+        <div class="seq-sub-grid">
+          <input type="text" data-col="grade" data-row="21" placeholder="Grade" />
+          <input type="text" data-col="lot" data-row="21" placeholder="Prod. Lot No." />
+          <input type="text" data-col="rollSize" data-row="21" placeholder="Roll Size (m)" />
+        </div>
+        <div class="seq-sub-grid-2">
+          <input type="text" data-col="packing" data-row="21" placeholder="Packing (SOLMAX)" />
+          <input type="text" data-col="unpacking" data-row="21" placeholder="Unpacking (Customer)" />
+        </div>
+      </div>
+      <div class="seq-row-card" data-row-card="22">
+        <div class="seq-row-top">
+          <span class="seq-badge">22</span>
+          <div class="roll-controls">
+            <select class="roll-select" id="rollSel_22" onchange="handleRollSelect(22)">
+              <option value="">-- Pilih Roll No. --</option>
+            <option value="001-022">001-022</option>
+            <option value="023-044">023-044</option>
+            <option value="045-066">045-066</option>
+            <option value="067-088">067-088</option>
+            <option value="089-110">089-110</option>
+            <option value="111-132">111-132</option>
+            <option value="133-154">133-154</option>
+            <option value="155-176">155-176</option>
+            <option value="177-198">177-198</option>
+            <option value="199-220">199-220</option>
+            <option value="221-242">221-242</option>
+            <option value="243-264">243-264</option>
+            <option value="265-286">265-286</option>
+            <option value="287-308">287-308</option>
+            <option value="309-330">309-330</option>
+            <option value="331-352">331-352</option>
+            <option value="353-374">353-374</option>
+            <option value="375-396">375-396</option>
+            <option value="397-418">397-418</option>
+            <option value="419-440">419-440</option>
+            <option value="441-462">441-462</option>
+            <option value="463-484">463-484</option>
+            <option value="485-506">485-506</option>
+            <option value="507-528">507-528</option>
+            <option value="529-550">529-550</option>
+            <option value="551-572">551-572</option>
+            <option value="573-594">573-594</option>
+            <option value="595-616">595-616</option>
+            <option value="617-638">617-638</option>
+            <option value="639-660">639-660</option>
+            <option value="661-682">661-682</option>
+            <option value="683-704">683-704</option>
+            <option value="705-726">705-726</option>
+            <option value="727-748">727-748</option>
+            <option value="749-770">749-770</option>
+            <option value="771-792">771-792</option>
+            <option value="793-814">793-814</option>
+            <option value="815-836">815-836</option>
+            <option value="837-858">837-858</option>
+            <option value="858-880">858-880</option>
+            <option value="859-880">859-880</option>
+            <option value="__CUSTOM__">Taip Manual...</option>
+            </select>
+            <input type="text" class="roll-custom-input" id="rollCustom_22" data-col="rollNo" data-row="22" placeholder="Roll No." style="display:none;" oninput="saveDraft(true)" />
+          </div>
+        </div>
+        <div class="seq-sub-grid">
+          <input type="text" data-col="grade" data-row="22" placeholder="Grade" />
+          <input type="text" data-col="lot" data-row="22" placeholder="Prod. Lot No." />
+          <input type="text" data-col="rollSize" data-row="22" placeholder="Roll Size (m)" />
+        </div>
+        <div class="seq-sub-grid-2">
+          <input type="text" data-col="packing" data-row="22" placeholder="Packing (SOLMAX)" />
+          <input type="text" data-col="unpacking" data-row="22" placeholder="Unpacking (Customer)" />
+        </div>
+      </div>
+      <div class="seq-row-card" data-row-card="23">
+        <div class="seq-row-top">
+          <span class="seq-badge">23</span>
+          <div class="roll-controls">
+            <select class="roll-select" id="rollSel_23" onchange="handleRollSelect(23)">
+              <option value="">-- Pilih Roll No. --</option>
+            <option value="001-022">001-022</option>
+            <option value="023-044">023-044</option>
+            <option value="045-066">045-066</option>
+            <option value="067-088">067-088</option>
+            <option value="089-110">089-110</option>
+            <option value="111-132">111-132</option>
+            <option value="133-154">133-154</option>
+            <option value="155-176">155-176</option>
+            <option value="177-198">177-198</option>
+            <option value="199-220">199-220</option>
+            <option value="221-242">221-242</option>
+            <option value="243-264">243-264</option>
+            <option value="265-286">265-286</option>
+            <option value="287-308">287-308</option>
+            <option value="309-330">309-330</option>
+            <option value="331-352">331-352</option>
+            <option value="353-374">353-374</option>
+            <option value="375-396">375-396</option>
+            <option value="397-418">397-418</option>
+            <option value="419-440">419-440</option>
+            <option value="441-462">441-462</option>
+            <option value="463-484">463-484</option>
+            <option value="485-506">485-506</option>
+            <option value="507-528">507-528</option>
+            <option value="529-550">529-550</option>
+            <option value="551-572">551-572</option>
+            <option value="573-594">573-594</option>
+            <option value="595-616">595-616</option>
+            <option value="617-638">617-638</option>
+            <option value="639-660">639-660</option>
+            <option value="661-682">661-682</option>
+            <option value="683-704">683-704</option>
+            <option value="705-726">705-726</option>
+            <option value="727-748">727-748</option>
+            <option value="749-770">749-770</option>
+            <option value="771-792">771-792</option>
+            <option value="793-814">793-814</option>
+            <option value="815-836">815-836</option>
+            <option value="837-858">837-858</option>
+            <option value="858-880">858-880</option>
+            <option value="859-880">859-880</option>
+            <option value="__CUSTOM__">Taip Manual...</option>
+            </select>
+            <input type="text" class="roll-custom-input" id="rollCustom_23" data-col="rollNo" data-row="23" placeholder="Roll No." style="display:none;" oninput="saveDraft(true)" />
+          </div>
+        </div>
+        <div class="seq-sub-grid">
+          <input type="text" data-col="grade" data-row="23" placeholder="Grade" />
+          <input type="text" data-col="lot" data-row="23" placeholder="Prod. Lot No." />
+          <input type="text" data-col="rollSize" data-row="23" placeholder="Roll Size (m)" />
+        </div>
+        <div class="seq-sub-grid-2">
+          <input type="text" data-col="packing" data-row="23" placeholder="Packing (SOLMAX)" />
+          <input type="text" data-col="unpacking" data-row="23" placeholder="Unpacking (Customer)" />
+        </div>
+      </div>
+      <div class="seq-row-card" data-row-card="24">
+        <div class="seq-row-top">
+          <span class="seq-badge">24</span>
+          <div class="roll-controls">
+            <select class="roll-select" id="rollSel_24" onchange="handleRollSelect(24)">
+              <option value="">-- Pilih Roll No. --</option>
+            <option value="001-022">001-022</option>
+            <option value="023-044">023-044</option>
+            <option value="045-066">045-066</option>
+            <option value="067-088">067-088</option>
+            <option value="089-110">089-110</option>
+            <option value="111-132">111-132</option>
+            <option value="133-154">133-154</option>
+            <option value="155-176">155-176</option>
+            <option value="177-198">177-198</option>
+            <option value="199-220">199-220</option>
+            <option value="221-242">221-242</option>
+            <option value="243-264">243-264</option>
+            <option value="265-286">265-286</option>
+            <option value="287-308">287-308</option>
+            <option value="309-330">309-330</option>
+            <option value="331-352">331-352</option>
+            <option value="353-374">353-374</option>
+            <option value="375-396">375-396</option>
+            <option value="397-418">397-418</option>
+            <option value="419-440">419-440</option>
+            <option value="441-462">441-462</option>
+            <option value="463-484">463-484</option>
+            <option value="485-506">485-506</option>
+            <option value="507-528">507-528</option>
+            <option value="529-550">529-550</option>
+            <option value="551-572">551-572</option>
+            <option value="573-594">573-594</option>
+            <option value="595-616">595-616</option>
+            <option value="617-638">617-638</option>
+            <option value="639-660">639-660</option>
+            <option value="661-682">661-682</option>
+            <option value="683-704">683-704</option>
+            <option value="705-726">705-726</option>
+            <option value="727-748">727-748</option>
+            <option value="749-770">749-770</option>
+            <option value="771-792">771-792</option>
+            <option value="793-814">793-814</option>
+            <option value="815-836">815-836</option>
+            <option value="837-858">837-858</option>
+            <option value="858-880">858-880</option>
+            <option value="859-880">859-880</option>
+            <option value="__CUSTOM__">Taip Manual...</option>
+            </select>
+            <input type="text" class="roll-custom-input" id="rollCustom_24" data-col="rollNo" data-row="24" placeholder="Roll No." style="display:none;" oninput="saveDraft(true)" />
+          </div>
+        </div>
+        <div class="seq-sub-grid">
+          <input type="text" data-col="grade" data-row="24" placeholder="Grade" />
+          <input type="text" data-col="lot" data-row="24" placeholder="Prod. Lot No." />
+          <input type="text" data-col="rollSize" data-row="24" placeholder="Roll Size (m)" />
+        </div>
+        <div class="seq-sub-grid-2">
+          <input type="text" data-col="packing" data-row="24" placeholder="Packing (SOLMAX)" />
+          <input type="text" data-col="unpacking" data-row="24" placeholder="Unpacking (Customer)" />
+        </div>
+      </div>
+      <div class="seq-row-card" data-row-card="25">
+        <div class="seq-row-top">
+          <span class="seq-badge">25</span>
+          <div class="roll-controls">
+            <select class="roll-select" id="rollSel_25" onchange="handleRollSelect(25)">
+              <option value="">-- Pilih Roll No. --</option>
+            <option value="001-022">001-022</option>
+            <option value="023-044">023-044</option>
+            <option value="045-066">045-066</option>
+            <option value="067-088">067-088</option>
+            <option value="089-110">089-110</option>
+            <option value="111-132">111-132</option>
+            <option value="133-154">133-154</option>
+            <option value="155-176">155-176</option>
+            <option value="177-198">177-198</option>
+            <option value="199-220">199-220</option>
+            <option value="221-242">221-242</option>
+            <option value="243-264">243-264</option>
+            <option value="265-286">265-286</option>
+            <option value="287-308">287-308</option>
+            <option value="309-330">309-330</option>
+            <option value="331-352">331-352</option>
+            <option value="353-374">353-374</option>
+            <option value="375-396">375-396</option>
+            <option value="397-418">397-418</option>
+            <option value="419-440">419-440</option>
+            <option value="441-462">441-462</option>
+            <option value="463-484">463-484</option>
+            <option value="485-506">485-506</option>
+            <option value="507-528">507-528</option>
+            <option value="529-550">529-550</option>
+            <option value="551-572">551-572</option>
+            <option value="573-594">573-594</option>
+            <option value="595-616">595-616</option>
+            <option value="617-638">617-638</option>
+            <option value="639-660">639-660</option>
+            <option value="661-682">661-682</option>
+            <option value="683-704">683-704</option>
+            <option value="705-726">705-726</option>
+            <option value="727-748">727-748</option>
+            <option value="749-770">749-770</option>
+            <option value="771-792">771-792</option>
+            <option value="793-814">793-814</option>
+            <option value="815-836">815-836</option>
+            <option value="837-858">837-858</option>
+            <option value="858-880">858-880</option>
+            <option value="859-880">859-880</option>
+            <option value="__CUSTOM__">Taip Manual...</option>
+            </select>
+            <input type="text" class="roll-custom-input" id="rollCustom_25" data-col="rollNo" data-row="25" placeholder="Roll No." style="display:none;" oninput="saveDraft(true)" />
+          </div>
+        </div>
+        <div class="seq-sub-grid">
+          <input type="text" data-col="grade" data-row="25" placeholder="Grade" />
+          <input type="text" data-col="lot" data-row="25" placeholder="Prod. Lot No." />
+          <input type="text" data-col="rollSize" data-row="25" placeholder="Roll Size (m)" />
+        </div>
+        <div class="seq-sub-grid-2">
+          <input type="text" data-col="packing" data-row="25" placeholder="Packing (SOLMAX)" />
+          <input type="text" data-col="unpacking" data-row="25" placeholder="Unpacking (Customer)" />
+        </div>
+      </div>
+      </div>
+    </section>
+
+    <!-- Kad 4: Pengesahan / Tandatangan -->
+    <section class="card">
+      <h2 class="card-title">4. Pengesahan Pemuatan</h2>
+      <div class="form-grid">
+        <div class="field">
+          <label for="loadedBy">Loaded by</label>
+          <input type="text" id="loadedBy" />
+        </div>
+        <div class="field">
+          <label for="dateLoaded">Date Loaded</label>
+          <input type="text" id="dateLoaded" placeholder="cth: 3/12/26" />
+        </div>
+        <div class="field">
+          <label for="checkedBy">Checked by</label>
+          <input type="text" id="checkedBy" />
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Helaian Rasmi A4 Untuk Cetak / PDF -->
+  <section class="print-sheet" id="printSheet">
+    <div class="p-head">
+      <div class="p-title">GOODS LOADING CHECKLIST</div>
+      <div class="p-brand">
+        <div class="p-logo">SOLMAX</div>
+        <div class="p-sheet-no">Sheet No.: <span id="pSheetNo">1</span> of <span id="pSheetTotal">1</span></div>
+      </div>
+    </div>
+
+    <table class="p-meta">
+      <tr>
+        <td class="p-lbl" style="width:18%;">Customer</td>
+        <td style="width:34%;" id="pCustomer"></td>
+        <td class="p-lbl" style="width:18%;">Order Ref. No.</td>
+        <td style="width:30%;" id="pOrderRef"></td>
+      </tr>
+      <tr>
+        <td class="p-lbl">Destination</td>
+        <td id="pDestination"></td>
+        <td class="p-lbl">Other Info.</td>
+        <td id="pOtherInfo"></td>
+      </tr>
+      <tr>
+        <td class="p-lbl" rowspan="2">Container<br>Condition Check</td>
+        <td id="pExternal"></td>
+        <td class="p-lbl" rowspan="2">Remarks</td>
+        <td rowspan="2" id="pRemarks"></td>
+      </tr>
+      <tr>
+        <td id="pInternal"></td>
+      </tr>
+      <tr>
+        <td class="p-lbl" id="pTransportLbl">Lorry No.</td>
+        <td id="pContainerNo"></td>
+        <td class="p-lbl">Seal No.</td>
+        <td id="pSealNo"></td>
+      </tr>
+      <tr>
+        <td class="p-lbl" rowspan="2">Product condition<br>Check</td>
+        <td id="pLabel"></td>
+        <td class="p-lbl">Pallet <span style="font-weight:400; font-size:8.5px;">(if applicable)</span><br><span style="font-weight:400; font-size:8.5px;">(incl prod straightness in pallet)</span></td>
+        <td id="pPallet"></td>
+      </tr>
+      <tr>
+        <td id="pWrapper"></td>
+        <td class="p-lbl">Core</td>
+        <td id="pCore"></td>
+      </tr>
+    </table>
+
+    <div class="p-pos" id="pPosition"></div>
+
+    <div class="p-seq-wrap">
+      <div class="p-side-v">
+        <span>Top of Container</span>
+        <span>Base of Container</span>
+      </div>
+      <div class="p-side-mid">Loading Sequence</div>
+      <table class="p-seq">
+        <thead>
+          <tr>
+            <th style="width:28px;">#</th>
+            <th style="width:18%;">Grade</th>
+            <th style="width:17%;">Prod. Lot No.</th>
+            <th style="width:20%;">Roll No.</th>
+            <th style="width:17%;">Roll Size<br><span style="font-weight:400;">(width x length) m</span></th>
+            <th style="width:14%;">Packing Checked<br><span style="font-weight:400;">(by SOLMAX)</span></th>
+            <th style="width:14%;">Unpacking Checked<br><span style="font-weight:400;">(by Customer)</span></th>
+          </tr>
+        </thead>
+        <tbody id="pSeqBody"></tbody>
+      </table>
+    </div>
+
+    <div class="p-sign">
+      <div>Loaded by: <span class="p-sign-val" id="pLoadedBy"></span></div>
+      <div>Date Loaded: <span class="p-sign-val" id="pDateLoaded"></span></div>
+      <div>Checked by: <span class="p-sign-val" id="pCheckedBy"></span></div>
+    </div>
+  </section>
+
+    <!-- Modal Pratonton A4 (Sandaran jika print dialog disekat oleh viewer) -->
+  <div id="a4PreviewModal" style="display:none; position:fixed; inset:0; z-index:999; background:rgba(15,23,42,0.85); overflow:auto; padding:12px;">
+    <div style="max-width:860px; margin:0 auto; background:#fff; border-radius:10px; padding:14px; color:#000;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+        <strong style="font-size:14px;">Pratonton Helaian Cetak A4 — SOLMAX</strong>
+        <div style="display:flex; gap:6px;">
+          <button type="button" style="background:#0284c7; color:#fff; padding:6px 12px; border-radius:6px; border:none; font-weight:700;" onclick="window.print()">Cetak Sekarang</button>
+          <button type="button" style="background:#dc2626; color:#fff; padding:6px 12px; border-radius:6px; border:none; font-weight:700;" onclick="closeA4Preview()">Tutup</button>
+        </div>
+      </div>
+      <div id="a4PreviewBody" style="border:1px solid #cbd5e1; padding:12px; background:#fff;"></div>
+    </div>
+  </div>
+
+  <script>
+(function() {
+  var STORAGE_KEY = 'solmax_goods_loading_checklist_v2_4';
+  var APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzYBtLLht0gcT2bxN1rbm02gU5jR1eXrKBJWu_CBMBCMrlC6udbv2FGdR3Ai07FJTKWrQ/exec';
+  var memStore = {};
+
+  function getStore(k) {
+    try { return window.localStorage.getItem(k); } catch (e) { return memStore[k] || null; }
+  }
+  function setStore(k, v) {
+    try { window.localStorage.setItem(k, v); } catch (e) { memStore[k] = v; }
+  }
+  function delStore(k) {
+    try { window.localStorage.removeItem(k); } catch (e) { delete memStore[k]; }
+  }
+
+  function nowStr() {
+    try { return new Date().toLocaleTimeString('ms-MY'); } catch (e) { return 'OK'; }
+  }
+
+  window.setStatus = function(msg, isErr) {
+    var el = document.getElementById('statusMsg');
+    if (!el) return;
+    el.textContent = msg;
+    el.style.color = isErr ? '#fca5a5' : '#86efac';
+    el.style.borderColor = isErr ? '#f87171' : '#22c55e';
+  };
+
+  window.exclusiveCheck = function(activeId, otherId) {
+    var a = document.getElementById(activeId);
+    var b = document.getElementById(otherId);
+    if (a && b && a.checked) b.checked = false;
+  };
+
+  window.handleRollSelect = function(rowNum) {
+    var sel = document.getElementById('rollSel_' + rowNum);
+    var inp = document.getElementById('rollCustom_' + rowNum);
+    if (!sel || !inp) return;
+    if (sel.value === '__CUSTOM__') {
+      inp.style.display = 'block';
+      inp.value = '';
+      try { inp.focus(); } catch (e) {}
+    } else if (sel.value === '') {
+      inp.style.display = 'none';
+      inp.value = '';
+    } else {
+      inp.style.display = 'none';
+      inp.value = sel.value;
+    }
+    window.saveDraft(true);
+  };
+
+  function setRollRowValue(rowNum, val) {
+    var sel = document.getElementById('rollSel_' + rowNum);
+    var inp = document.getElementById('rollCustom_' + rowNum);
+    if (!sel || !inp) return;
+    inp.value = val || '';
+    if (!val) {
+      sel.value = '';
+      inp.style.display = 'none';
+      return;
+    }
+    var found = false;
+    for (var i = 0; i < sel.options.length; i++) {
+      if (sel.options[i].value === val && val !== '__CUSTOM__') {
+        found = true;
+        break;
+      }
+    }
+    if (found) {
+      sel.value = val;
+      inp.style.display = 'none';
+    } else {
+      sel.value = '__CUSTOM__';
+      inp.style.display = 'block';
+    }
+  }
+
+  window.applyAutoFill = function() {
+    var fromR = Math.max(1, Math.min(25, parseInt(document.getElementById('fromRow').value, 10) || 1));
+    var toR = Math.max(fromR, Math.min(25, parseInt(document.getElementById('toRow').value, 10) || 25));
+    var grade = (document.getElementById('autoGrade').value || '').trim();
+    var lot = (document.getElementById('autoLot').value || '').trim();
+    var size = (document.getElementById('autoSize').value || '').trim();
+    var packing = document.getElementById('autoPacking').value || '';
+
+    for (var r = fromR; r <= toR; r++) {
+      if (grade) {
+        var g = document.querySelector('[data-col="grade"][data-row="' + r + '"]');
+        if (g) g.value = grade;
+      }
+      if (lot) {
+        var l = document.querySelector('[data-col="lot"][data-row="' + r + '"]');
+        if (l) l.value = lot;
+      }
+      if (size) {
+        var s = document.querySelector('[data-col="rollSize"][data-row="' + r + '"]');
+        if (s) s.value = size;
+      }
+      if (packing) {
+        var p = document.querySelector('[data-col="packing"][data-row="' + r + '"]');
+        if (p) p.value = packing;
+      }
+    }
+    window.saveDraft(true);
+    window.setStatus('Auto-isi selesai baris ' + fromR + ' - ' + toR + ' [' + nowStr() + '].');
+  };
+
+  function collectData() {
+    var textIds = [
+      'sheetNo', 'sheetTotal', 'customer', 'orderRef', 'destination',
+      'otherInfo', 'remarks', 'transportType', 'containerNo', 'sealNo',
+      'loadedBy', 'dateLoaded', 'checkedBy'
+    ];
+    var checkIds = [
+      'extYes', 'extNo', 'intYes', 'intNo',
+      'lblOk', 'lblNg', 'palOk', 'palNg', 'wrpOk', 'wrpNg', 'coreOk', 'coreNg',
+      'posBack', 'posCenter', 'posFront'
+    ];
+    var data = { fields: {}, checks: {}, rows: [] };
+    for (var i = 0; i < textIds.length; i++) {
+      var id = textIds[i];
+      var el = document.getElementById(id);
+      data.fields[id] = el ? el.value : '';
+    }
+    for (var j = 0; j < checkIds.length; j++) {
+      var cid = checkIds[j];
+      var cel = document.getElementById(cid);
+      data.checks[cid] = cel ? Boolean(cel.checked) : false;
+    }
+    for (var r = 1; r <= 25; r++) {
+      var g = document.querySelector('[data-col="grade"][data-row="' + r + '"]');
+      var l = document.querySelector('[data-col="lot"][data-row="' + r + '"]');
+      var rn = document.querySelector('[data-col="rollNo"][data-row="' + r + '"]');
+      var rs = document.querySelector('[data-col="rollSize"][data-row="' + r + '"]');
+      var pk = document.querySelector('[data-col="packing"][data-row="' + r + '"]');
+      var up = document.querySelector('[data-col="unpacking"][data-row="' + r + '"]');
+      data.rows.push({
+        row: r,
+        grade: g ? g.value : '',
+        lot: l ? l.value : '',
+        rollNo: rn ? rn.value : '',
+        rollSize: rs ? rs.value : '',
+        packing: pk ? pk.value : '',
+        unpacking: up ? up.value : ''
+      });
+    }
+    return data;
+  }
+
+  function chkMark(ch) {
+    return ch ? '☑' : '☐';
+  }
+
+  function syncPrintSheet() {
+    var d = collectData();
+    var f = d.fields;
+    var c = d.checks;
+
+    function setTxt(id, v) {
+      var el = document.getElementById(id);
+      if (el) el.textContent = v;
+    }
+    function setHtml(id, v) {
+      var el = document.getElementById(id);
+      if (el) el.innerHTML = v;
+    }
+
+    setTxt('pSheetNo', f.sheetNo || '1');
+    setTxt('pSheetTotal', f.sheetTotal || '1');
+    setTxt('pCustomer', f.customer || '');
+    setTxt('pOrderRef', f.orderRef || '');
+    setTxt('pDestination', f.destination || '');
+    setTxt('pOtherInfo', f.otherInfo || '');
+    setTxt('pRemarks', f.remarks || '');
+    setTxt('pTransportLbl', f.transportType || 'Lorry No.');
+    setTxt('pContainerNo', f.containerNo || '');
+    setTxt('pSealNo', f.sealNo || '');
+
+    setHtml('pExternal', '<strong>External</strong> &nbsp; ' + chkMark(c.extYes) + ' Yes &nbsp; ' + chkMark(c.extNo) + ' No');
+    setHtml('pInternal', '<strong>Internal</strong> &nbsp; ' + chkMark(c.intYes) + ' Yes &nbsp; ' + chkMark(c.intNo) + ' No');
+    setHtml('pLabel', '<strong>Label</strong> &nbsp; ' + chkMark(c.lblOk) + ' Ok &nbsp; ' + chkMark(c.lblNg) + ' Ng');
+    setHtml('pWrapper', '<strong>Wrapper</strong> &nbsp; ' + chkMark(c.wrpOk) + ' Ok &nbsp; ' + chkMark(c.wrpNg) + ' Ng');
+    setHtml('pPallet', chkMark(c.palOk) + ' Ok &nbsp; ' + chkMark(c.palNg) + ' Ng');
+    setHtml('pCore', chkMark(c.coreOk) + ' Ok &nbsp; ' + chkMark(c.coreNg) + ' Ng');
+
+    setHtml('pPosition',
+      '<span>Back of Container ' + chkMark(c.posBack) + '</span> ' +
+      '<span>Center of Container ' + chkMark(c.posCenter) + '</span> ' +
+      '<span>Front of Container ' + chkMark(c.posFront) + '</span>'
+    );
+
+    var pBody = document.getElementById('pSeqBody');
+    if (pBody) {
+      pBody.innerHTML = '';
+      for (var i = 0; i < d.rows.length; i++) {
+        var r = d.rows[i];
+        var tr = document.createElement('tr');
+        tr.innerHTML =
+          '<td><strong>' + r.row + '</strong></td>' +
+          '<td>' + (r.grade || '') + '</td>' +
+          '<td>' + (r.lot || '') + '</td>' +
+          '<td>' + (r.rollNo || '') + '</td>' +
+          '<td>' + (r.rollSize || '') + '</td>' +
+          '<td>' + (r.packing || '') + '</td>' +
+          '<td>' + (r.unpacking || '') + '</td>';
+        pBody.appendChild(tr);
+      }
+    }
+
+    setTxt('pLoadedBy', f.loadedBy || '');
+    setTxt('pDateLoaded', f.dateLoaded || '');
+    setTxt('pCheckedBy', f.checkedBy || '');
+  }
+
+  window.openA4Preview = function() {
+    syncPrintSheet();
+    var src = document.getElementById('printSheet');
+    var dst = document.getElementById('a4PreviewBody');
+    if (src && dst) dst.innerHTML = src.innerHTML;
+    var modal = document.getElementById('a4PreviewModal');
+    if (modal) modal.style.display = 'block';
+  };
+
+  window.closeA4Preview = function() {
+    var modal = document.getElementById('a4PreviewModal');
+    if (modal) modal.style.display = 'none';
+  };
+
+  window.prepareAndPrint = function() {
+    syncPrintSheet();
+    window.openA4Preview();
+    window.setStatus('Pratonton A4 dibuka [' + nowStr() + '].');
+    try { window.print(); } catch (e) {}
+  };
+
+  window.sendToSheets = function() {
+    var btn = document.getElementById('btnSendSheets');
+    if (btn) btn.disabled = true;
+    window.setStatus('Menghantar ke Google Sheets [' + nowStr() + ']...');
+    var payload = JSON.stringify(collectData());
+    window.saveDraft(true);
+
+    fetch(APPS_SCRIPT_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: payload
+    }).then(function() {
+      window.setStatus('Berjaya dihantar ke Sheets [' + nowStr() + '].');
+    }).catch(function(err) {
+      window.setStatus('Ralat hantar ke Sheets: ' + err.message, true);
+    }).finally(function() {
+      if (btn) btn.disabled = false;
+    });
+  };
+
+  window.saveDraft = function(silent) {
+    setStore(STORAGE_KEY, JSON.stringify(collectData()));
+    if (!silent) {
+      window.setStatus('Draf disimpan [' + nowStr() + '].');
+    }
+  };
+
+  window.loadDraft = function() {
+    var raw = getStore(STORAGE_KEY);
+    if (!raw) return;
+    try {
+      var data = JSON.parse(raw);
+      if (data.fields) {
+        Object.keys(data.fields).forEach(function(k) {
+          var el = document.getElementById(k);
+          if (el) el.value = data.fields[k];
+        });
+      }
+      if (data.checks) {
+        Object.keys(data.checks).forEach(function(k) {
+          var el = document.getElementById(k);
+          if (el) el.checked = Boolean(data.checks[k]);
+        });
+      }
+      if (Array.isArray(data.rows)) {
+        for (var i = 0; i < data.rows.length; i++) {
+          var item = data.rows[i];
+          var r = item.row;
+          if (!r) continue;
+          var g = document.querySelector('[data-col="grade"][data-row="' + r + '"]');
+          var l = document.querySelector('[data-col="lot"][data-row="' + r + '"]');
+          var rs = document.querySelector('[data-col="rollSize"][data-row="' + r + '"]');
+          var pk = document.querySelector('[data-col="packing"][data-row="' + r + '"]');
+          var up = document.querySelector('[data-col="unpacking"][data-row="' + r + '"]');
+          if (g) g.value = item.grade || '';
+          if (l) l.value = item.lot || '';
+          setRollRowValue(r, item.rollNo || '');
+          if (rs) rs.value = item.rollSize || '';
+          if (pk) pk.value = item.packing || '';
+          if (up) up.value = item.unpacking || '';
+        }
+      }
+    } catch (e) {}
+  };
+
+  window.clearAllForm = function() {
+    delStore(STORAGE_KEY);
+    var textEls = document.querySelectorAll('input[type="text"], textarea');
+    for (var i = 0; i < textEls.length; i++) {
+      var el = textEls[i];
+      if (el.id === 'sheetNo' || el.id === 'sheetTotal') {
+        el.value = '1';
+      } else {
+        el.value = '';
+      }
+    }
+    var chkEls = document.querySelectorAll('input[type="checkbox"]');
+    for (var j = 0; j < chkEls.length; j++) {
+      chkEls[j].checked = false;
+    }
+    for (var r = 1; r <= 25; r++) {
+      setRollRowValue(r, '');
+    }
+    window.setStatus('Borang dikosongkan [' + nowStr() + '].');
+  };
+
+  window.exportCSV = function() {
+    var d = collectData();
+    var lines = [
+      ['Customer', d.fields.customer, 'Order Ref. No.', d.fields.orderRef].map(function(v) { return '"' + String(v || '').replace(/"/g, '""') + '"'; }).join(','),
+      ['Destination', d.fields.destination, d.fields.transportType, d.fields.containerNo].map(function(v) { return '"' + String(v || '').replace(/"/g, '""') + '"'; }).join(','),
+      '',
+      ['Row', 'Grade', 'Prod. Lot No.', 'Roll No.', 'Roll Size (m)', 'Packing Checked', 'Unpacking Checked'].join(',')
+    ];
+    for (var i = 0; i < d.rows.length; i++) {
+      var r = d.rows[i];
+      if (r.grade || r.lot || r.rollNo || r.rollSize || r.packing || r.unpacking) {
+        lines.push([
+          r.row, r.grade, r.lot, r.rollNo, r.rollSize, r.packing, r.unpacking
+        ].map(function(v) { return '"' + String(v || '').replace(/"/g, '""') + '"'; }).join(','));
+      }
+    }
+    var csvText = lines.join('\r\n');
+    try {
+      var blob = new Blob([csvText], { type: 'text/csv;charset=utf-8;' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'loading-checklist-' + (d.fields.orderRef || 'solmax') + '.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+      window.setStatus('CSV dimuat turun [' + nowStr() + '].');
+    } catch (e) {
+      window.setStatus('CSV sedia [' + nowStr() + '].');
+    }
+  };
+
+  function bindAllButtons() {
+    var btns = document.querySelectorAll('button');
+    for (var i = 0; i < btns.length; i++) {
+      (function(btn) {
+        var t = (btn.textContent || '').trim();
+        var handler = null;
+        if (t === 'Hantar ke Sheets') handler = window.sendToSheets;
+        else if (t === 'Simpan Draf') handler = function() { window.saveDraft(false); };
+        else if (t === 'Cetak / PDF A4') handler = window.prepareAndPrint;
+        else if (t === 'CSV') handler = window.exportCSV;
+        else if (t === 'Kosongkan') handler = window.clearAllForm;
+        else if (t === 'Auto-Isi Baris Terpilih') handler = window.applyAutoFill;
+
+        if (handler) {
+          btn.onclick = function(e) {
+            if (e) e.preventDefault();
+            handler();
+          };
+        }
+      })(btns[i]);
+    }
+  }
+
+  bindAllButtons();
+  window.loadDraft();
+  document.addEventListener('change', function() { window.saveDraft(true); });
+  window.setStatus('Sedia (LC_V2.4). Semua butang aktif.');
+})();
+</script>
+</body>
+</html>
