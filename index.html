@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Logistics Toolbox Desktop V1.24 — Logistics Senawang</title>
+  <title>Logistics Toolbox Desktop V1.25 — Logistics Senawang</title>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
   <style>
     :root {
@@ -778,7 +778,7 @@
       flex-wrap: wrap;
     }
 
-    /* === V1.24 TAB LUKISAN SUSUNAN (BULATAN / LONJONG / LAKARAN KEMEK) === */
+    /* === V1.25 TAB LUKISAN SUSUNAN (BULATAN / LONJONG / LAKARAN KEMEK + PUTARAN TERUS) === */
     .dt-draw-stage {
       background: #0b1120;
       border: 1.5px solid #334155;
@@ -931,7 +931,7 @@
 <header class="dt-topbar">
   <div class="dt-brand">
     <h1>📦 Logistics Toolbox Desktop</h1>
-    <span class="dt-badge">V1.24</span>
+    <span class="dt-badge">V1.25</span>
     <span class="dt-pill" id="dtCountPill">0 REKOD</span>
   </div>
   <div class="dt-sync-area">
@@ -1259,7 +1259,7 @@
       </div>
     </section>
 
-    <!-- 7. LUKISAN SUSUNAN (BULATAN / LONJONG / LAKARAN KEMEK) -->
+    <!-- 7. LUKISAN SUSUNAN (BULATAN / LONJONG / LAKARAN KEMEK + PUTARAN TERUS) -->
     <section id="page-lukisan" class="dt-page">
       <div class="dt-split">
         <div class="dt-stack">
@@ -1293,7 +1293,7 @@
               </div>
               <div>
                 <label>Condong / Sudut (°)</label>
-                <input type="number" step="5" id="drawAngle" class="dt-input" value="0" min="-90" max="90" oninput="onDrawAngleInput()">
+                <input type="number" step="5" id="drawAngle" class="dt-input" value="0" min="-180" max="180" oninput="onDrawAngleInput()">
               </div>
             </div>
 
@@ -1345,7 +1345,7 @@
             <div class="dt-logic-box">
               <strong>Cara Guna Kanvas Lakaran:</strong><br>
               • <strong>Seret (Drag):</strong> Klik & tarik mana-mana item untuk ubah susunan secara manual.<br>
-              • <strong>Klik Item Terpilih:</strong> Menukar sudut putaran item yang dipilih mengikut nilai <em>Condong (°)</em>.<br>
+              • <strong>Pusing Terus pada Item:</strong> Heret titik pemegang kuning (<code>↻</code>) pada item terpilih, atau <strong>skrol roda tetikus</strong> di atas item (<code>Shift + Scroll</code> = langkah 15°).<br>
               • <strong>Padam 1 Unit:</strong> Klik kanan (<em>Right-Click</em>) atau <em>Double-Click</em> pada item untuk padam.
             </div>
           </div>
@@ -2203,7 +2203,7 @@ function copyEstimatorWA() {
   const gw = num(inGW.value);
   const modeTxt = document.getElementById('dtMatchBadge').textContent.trim();
   const wLine = gw ? `\nAngg. Berat 40'HC: *${(num(res40.textContent) * gw).toLocaleString()} kg*` : '';
-  copyWA(`*RINGKASAN ANGGARAN SAIZ (DESKTOP V1.24)*\nDimensi: *${L}m x ${W}m x ${H}m* (${modeTxt})\n40'HC: *${res40.textContent.trim()}* (${res40Sub.textContent})\n20': *${res20.textContent.trim()}* (${res20Sub.textContent})${wLine}`);
+  copyWA(`*RINGKASAN ANGGARAN SAIZ (DESKTOP V1.25)*\nDimensi: *${L}m x ${W}m x ${H}m* (${modeTxt})\n40'HC: *${res40.textContent.trim()}* (${res40Sub.textContent})\n20': *${res20.textContent.trim()}* (${res20Sub.textContent})${wLine}`);
 }
 
 function copyEstimatorEmail() {
@@ -2372,7 +2372,7 @@ function copyGabWA() {
   }).join('\n');
   const sopLine = keFlag ? '\n*SOP KE2300:* Wajib guna Forklift Pipe Attachment (3.8m) & rekod keselamatan.' : '';
   const wStatus = kg > 0 ? `\nStatus Had (25,000 kg): *${getWeightStatusText(kg, 25000)}*` : '';
-  copyWA(`*RINGKASAN KEPERLUAN KONTENA (DESKTOP V1.24)*\n${lines}\n40'HC: *${gab40.textContent.trim()}* (${gab40Meta.textContent})\n20': *${gab20.textContent.trim()}*${wStatus}${sopLine}`);
+  copyWA(`*RINGKASAN KEPERLUAN KONTENA (DESKTOP V1.25)*\n${lines}\n40'HC: *${gab40.textContent.trim()}* (${gab40Meta.textContent})\n20': *${gab20.textContent.trim()}*${wStatus}${sopLine}`);
 }
 
 function copyGabEmail() {
@@ -2585,7 +2585,7 @@ function copyMixWA() {
     return `• ${it.code || it.article}${sz}: ${qty} unit (${qty}/${cap || '-'} = ${pTxt}${w})`;
   }).join('\n');
   const sopLine = keFlag ? '\n*SOP KE2300:* Wajib guna Forklift Pipe Attachment (3.8m) & rekod keselamatan.' : '';
-  copyWA(`*RINGKASAN MUATAN CAMPURAN (DESKTOP V1.24)*\nSasaran: *${targetLabel}* (Had ${limitKg.toLocaleString()} kg)\n${lines}\nRuang Digunakan: *${mixPct.textContent.trim()}* (${mixSpace.textContent})\nJumlah Unit: *${units} pcs*\nBerat: *${kg.toLocaleString()} / ${limitKg.toLocaleString()} kg* (${getWeightStatusText(kg, limitKg)})${sopLine}`);
+  copyWA(`*RINGKASAN MUATAN CAMPURAN (DESKTOP V1.25)*\nSasaran: *${targetLabel}* (Had ${limitKg.toLocaleString()} kg)\n${lines}\nRuang Digunakan: *${mixPct.textContent.trim()}* (${mixSpace.textContent})\nJumlah Unit: *${units} pcs*\nBerat: *${kg.toLocaleString()} / ${limitKg.toLocaleString()} kg* (${getWeightStatusText(kg, limitKg)})${sopLine}`);
 }
 
 function copyMixEmail() {
@@ -2834,16 +2834,17 @@ function renderCatalog() {
     : `<tr><td colspan="8" style="text-align:center;color:#64748b;">Tiada rekod sepadan.</td></tr>`;
 }
 
-/* === V1.24 KANVAS LUKISAN SUSUNAN (BULATAN / LONJONG / LAKARAN KEMEK) === */
+/* === V1.25 KANVAS LUKISAN SUSUNAN + PUTARAN TERUS PADA ITEM === */
 const CONT_DIMS = {
   '40HC': { w: 2.28, h: 2.59, l: 12.0, label: "40' HC" },
   '20STD': { w: 2.28, h: 2.28, l: 6.0, label: "20' Std" }
 };
 
-let drawShapes = []; // { id, x, y, w, h, rx, ry, shapeType, angle, color, label }
+let drawShapes = [];
 let selectedDrawColor = '#38bdf8';
 let drawSnapEnabled = true;
 let dragShapeId = null;
+let rotateShapeId = null;
 let selectedShapeId = null;
 let dragOffset = { x: 0, y: 0 };
 
@@ -3072,13 +3073,18 @@ function autoFillStaggered() {
 
 function undoLastShape() {
   if (!drawShapes.length) return;
-  drawShapes.pop();
+  const removed = drawShapes.pop();
+  if (removed && selectedShapeId === removed.id) {
+    selectedShapeId = drawShapes.length ? drawShapes[drawShapes.length - 1].id : null;
+  }
   renderPackCanvas();
 }
 
 function clearDrawCanvas() {
   drawShapes = [];
   selectedShapeId = null;
+  dragShapeId = null;
+  rotateShapeId = null;
   renderPackCanvas();
   toast('Kanvas lukisan dikosongkan.');
 }
@@ -3097,6 +3103,37 @@ function getCanvasGeometry() {
   return { canvas, dim, scale, boxX, boxY, boxW, boxH };
 }
 
+function getShapeHandleCoords(s, scale, boxX, boxY, boxH) {
+  const cx = boxX + s.x * scale;
+  const cy = boxY + boxH - s.y * scale;
+  const pxH = s.h * scale;
+  const handleDist = Math.max(22, pxH / 2 + 18);
+  const rad = (-s.angle * Math.PI) / 180;
+  const hx = cx + Math.sin(rad) * handleDist;
+  const hy = cy - Math.cos(rad) * handleDist;
+  return { cx, cy, hx, hy };
+}
+
+function getRawCanvasPixelCoords(ev) {
+  const canvas = document.getElementById('packCanvas');
+  const rect = canvas.getBoundingClientRect();
+  return {
+    px: (ev.clientX - rect.left) * (canvas.width / rect.width),
+    py: (ev.clientY - rect.top) * (canvas.height / rect.height)
+  };
+}
+
+function normalizeAngleDeg(deg) {
+  let a = Math.round(deg);
+  while (a > 180) a -= 360;
+  while (a < -180) a += 360;
+  const snaps = [-90, -45, 0, 45, 90, 180, -180];
+  for (const sp of snaps) {
+    if (Math.abs(a - sp) <= 4) return sp;
+  }
+  return a;
+}
+
 function drawSingleShapePath(ctx, s, pxW, pxH) {
   const rx = pxW / 2;
   const ry = pxH / 2;
@@ -3107,7 +3144,6 @@ function drawSingleShapePath(ctx, s, pxW, pxH) {
   } else if (s.shapeType === 'oval') {
     ctx.ellipse(0, 0, Math.max(3, rx - 1), Math.max(3, ry - 1), 0, 0, Math.PI * 2);
   } else {
-    // Lakaran kemek / bantal (seperti gambar): sisi kiri-kanan meruncing sedikit, atas-bawah melengkung lembut
     const pinch = Math.min(ry * 0.22, pxW * 0.08);
     ctx.moveTo(-rx, 0);
     ctx.bezierCurveTo(-rx, -ry + pinch, -rx * 0.35, -ry, 0, -ry);
@@ -3173,14 +3209,14 @@ function renderPackCanvas() {
   ctx.fillStyle = '#94a3b8';
   ctx.font = 'bold 12px sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText(`KERATAN BELAKANG ${dim.label} — SERET ITEM UNTUK SUSUN MANUAL`, boxX + boxW / 2, boxY + boxH + 26);
+  ctx.fillText(`KERATAN BELAKANG ${dim.label} — SERET ITEM OR PUSING HANDLE KUNING (↻)`, boxX + boxW / 2, boxY + boxH + 26);
 
   drawShapes.forEach(s => {
     const cx = boxX + s.x * scale;
     const cy = boxY + boxH - s.y * scale;
     const pxW = s.w * scale;
     const pxH = s.h * scale;
-    const isActive = (dragShapeId === s.id) || (selectedShapeId === s.id);
+    const isActive = (dragShapeId === s.id) || (rotateShapeId === s.id) || (selectedShapeId === s.id);
 
     ctx.save();
     ctx.translate(cx, cy);
@@ -3211,6 +3247,37 @@ function renderPackCanvas() {
 
     ctx.restore();
   });
+
+  // Pemegang putaran (Rotate Handle) pada item yang dipilih
+  if (selectedShapeId) {
+    const sel = drawShapes.find(item => item.id === selectedShapeId);
+    if (sel) {
+      const hPos = getShapeHandleCoords(sel, scale, boxX, boxY, boxH);
+      ctx.save();
+      ctx.strokeStyle = '#facc15';
+      ctx.lineWidth = 1.8;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      ctx.moveTo(hPos.cx, hPos.cy);
+      ctx.lineTo(hPos.hx, hPos.hy);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.beginPath();
+      ctx.arc(hPos.hx, hPos.hy, 7.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#facc15';
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#0f172a';
+      ctx.stroke();
+
+      ctx.fillStyle = '#fef08a';
+      ctx.font = 'bold 11px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(`↻ ${sel.angle || 0}°`, hPos.hx, hPos.hy - 12);
+      ctx.restore();
+    }
+  }
 
   updateDrawStats();
 }
@@ -3266,8 +3333,13 @@ function getMouseMeterCoords(ev) {
 }
 
 function hitTestShape(mx, my, s) {
-  const nx = (mx - s.x) / Math.max(0.01, s.rx);
-  const ny = (my - s.y) / Math.max(0.01, s.ry);
+  const rad = ((s.angle || 0) * Math.PI) / 180;
+  const dx = mx - s.x;
+  const dy = my - s.y;
+  const lx = dx * Math.cos(rad) - dy * Math.sin(rad);
+  const ly = dx * Math.sin(rad) + dy * Math.cos(rad);
+  const nx = lx / Math.max(0.01, s.rx);
+  const ny = ly / Math.max(0.01, s.ry);
   return Math.hypot(nx, ny) <= 1.05;
 }
 
@@ -3277,12 +3349,29 @@ function initPackCanvasEvents() {
 
   canvas.addEventListener('mousedown', ev => {
     if (ev.button !== 0) return;
+    const { px, py } = getRawCanvasPixelCoords(ev);
+    const { scale, boxX, boxY, boxH } = getCanvasGeometry();
+
+    if (selectedShapeId) {
+      const sel = drawShapes.find(item => item.id === selectedShapeId);
+      if (sel) {
+        const hPos = getShapeHandleCoords(sel, scale, boxX, boxY, boxH);
+        if (Math.hypot(px - hPos.hx, py - hPos.hy) <= 11) {
+          rotateShapeId = sel.id;
+          renderPackCanvas();
+          return;
+        }
+      }
+    }
+
     const { mx, my } = getMouseMeterCoords(ev);
     for (let i = drawShapes.length - 1; i >= 0; i--) {
       const s = drawShapes[i];
       if (hitTestShape(mx, my, s)) {
         dragShapeId = s.id;
         selectedShapeId = s.id;
+        const angInp = document.getElementById('drawAngle');
+        if (angInp) angInp.value = s.angle || 0;
         dragOffset = { x: mx - s.x, y: my - s.y };
         drawShapes.splice(i, 1);
         drawShapes.push(s);
@@ -3293,6 +3382,22 @@ function initPackCanvasEvents() {
   });
 
   window.addEventListener('mousemove', ev => {
+    if (rotateShapeId) {
+      const s = drawShapes.find(item => item.id === rotateShapeId);
+      if (!s) return;
+      const { px, py } = getRawCanvasPixelCoords(ev);
+      const { scale, boxX, boxY, boxH } = getCanvasGeometry();
+      const cx = boxX + s.x * scale;
+      const cy = boxY + boxH - s.y * scale;
+      const radFromTop = Math.atan2(px - cx, cy - py);
+      const deg = normalizeAngleDeg((radFromTop * 180) / Math.PI);
+      s.angle = deg;
+      const angInp = document.getElementById('drawAngle');
+      if (angInp) angInp.value = deg;
+      renderPackCanvas();
+      return;
+    }
+
     if (!dragShapeId) return;
     const s = drawShapes.find(item => item.id === dragShapeId);
     if (!s) return;
@@ -3306,11 +3411,35 @@ function initPackCanvasEvents() {
   });
 
   window.addEventListener('mouseup', () => {
+    if (rotateShapeId) {
+      rotateShapeId = null;
+      renderPackCanvas();
+    }
     if (dragShapeId) {
       dragShapeId = null;
       renderPackCanvas();
     }
   });
+
+  canvas.addEventListener('wheel', ev => {
+    const { mx, my } = getMouseMeterCoords(ev);
+    let target = null;
+    for (let i = drawShapes.length - 1; i >= 0; i--) {
+      if (hitTestShape(mx, my, drawShapes[i])) {
+        target = drawShapes[i];
+        break;
+      }
+    }
+    if (!target) return;
+    ev.preventDefault();
+    const step = ev.shiftKey ? 15 : 5;
+    const dir = ev.deltaY < 0 ? 1 : -1;
+    target.angle = normalizeAngleDeg((target.angle || 0) + dir * step);
+    selectedShapeId = target.id;
+    const angInp = document.getElementById('drawAngle');
+    if (angInp) angInp.value = target.angle;
+    renderPackCanvas();
+  }, { passive: false });
 
   const removeAtEvent = ev => {
     const { mx, my } = getMouseMeterCoords(ev);
@@ -3318,7 +3447,9 @@ function initPackCanvasEvents() {
       const s = drawShapes[i];
       if (hitTestShape(mx, my, s)) {
         drawShapes.splice(i, 1);
-        if (selectedShapeId === s.id) selectedShapeId = null;
+        if (selectedShapeId === s.id) {
+          selectedShapeId = drawShapes.length ? drawShapes[drawShapes.length - 1].id : null;
+        }
         renderPackCanvas();
         toast('Item dipadam.');
         break;
@@ -3361,7 +3492,7 @@ function copyDrawWA() {
     })
     .join('\n') || '• Tiada item dilukis';
 
-  copyWA(`*PELAN LUKISAN SUSUNAN KONTENA (DESKTOP V1.24)*\nKontena: *${dim.label}* (${dim.w}m × ${dim.h}m × ${dim.l}m)\nPanjang Roll: *${rollLen}m* (${folds} fold memanjang)\n${breakdown}\nJumlah Keseluruhan: *${drawShapes.length * folds} unit* (${drawShapes.length} unit/keratan)`);
+  copyWA(`*PELAN LUKISAN SUSUNAN KONTENA (DESKTOP V1.25)*\nKontena: *${dim.label}* (${dim.w}m × ${dim.h}m × ${dim.l}m)\nPanjang Roll: *${rollLen}m* (${folds} fold memanjang)\n${breakdown}\nJumlah Keseluruhan: *${drawShapes.length * folds} unit* (${drawShapes.length} unit/keratan)`);
 }
 
 function onModalTabChange() {
