@@ -778,7 +778,6 @@
       flex-wrap: wrap;
     }
 
-    /* === V1.25 TAB LUKISAN SUSUNAN (BULATAN / LONJONG / LAKARAN KEMEK + PUTARAN TERUS) === */
     .dt-draw-stage {
       background: #0b1120;
       border: 1.5px solid #334155;
@@ -1493,10 +1492,10 @@ let isSyncBusy = false;
 const num = v => { const m = String(v ?? '').replace(/,/g, '').match(/-?\d+(\.\d+)?/); return m ? parseFloat(m[0]) : null; };
 const str = v => (v === null || v === undefined) ? '' : String(v).trim();
 const esc = s => String(s ?? '')
-  .replace(/&/g, '&')
-  .replace(/</g, '<')
-  .replace(/>/g, '>')
-  .replace(/"/g, '"');
+  .replace(/&/g, '&amp;')
+  .replace(/</g, '&lt;')
+  .replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;');
 const normH = v => str(v).toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, ' ').trim();
 const getApi = () => (localStorage.getItem(K_API) ?? DEFAULT_API).trim();
 
@@ -2834,7 +2833,7 @@ function renderCatalog() {
     : `<tr><td colspan="8" style="text-align:center;color:#64748b;">Tiada rekod sepadan.</td></tr>`;
 }
 
-/* === V1.25 KANVAS LUKISAN SUSUNAN + PUTARAN TERUS PADA ITEM === */
+/* === V1.25 KANVAS LUKISAN SUSUNAN + PUTARAN TERUS + KETEPATAN DINDING === */
 const CONT_DIMS = {
   '40HC': { w: 2.28, h: 2.59, l: 12.0, label: "40' HC" },
   '20STD': { w: 2.28, h: 2.28, l: 6.0, label: "20' Std" }
@@ -2851,6 +2850,15 @@ let dragOffset = { x: 0, y: 0 };
 function getActiveContDim() {
   const key = document.getElementById('drawContType')?.value || '40HC';
   return CONT_DIMS[key] || CONT_DIMS['40HC'];
+}
+
+function getEffectiveRadii(s) {
+  const rad = ((s.angle || 0) * Math.PI) / 180;
+  const cosA = Math.cos(rad);
+  const sinA = Math.sin(rad);
+  const effRx = Math.hypot(s.rx * cosA, s.ry * sinA);
+  const effRy = Math.hypot(s.rx * sinA, s.ry * cosA);
+  return { effRx, effRy };
 }
 
 function onDrawShapeTypeChange() {
@@ -2888,6 +2896,9 @@ function onDrawAngleInput() {
     const sh = drawShapes.find(s => s.id === selectedShapeId);
     if (sh) {
       sh.angle = ang;
+      const dim = getActiveContDim();
+      const others = drawShapes.filter(item => item.id !== sh.id);
+      settleShapePosition(sh, others, dim);
       renderPackCanvas();
     }
   }
@@ -2903,49 +2914,66 @@ function toggleDrawSnap() {
   drawSnapEnabled = !drawSnapEnabled;
   const btn = document.getElementById('btnSnapToggle');
   if (btn) btn.textContent = drawSnapEnabled ? '🧲 Magnet: ON' : '🧲 Magnet: OFF';
+  if (drawSnapEnabled) {
+    const dim = getActiveContDim();
+    drawShapes.forEach((s, idx) => {
+      const others = drawShapes.filter((_, j) => j !== idx);
+      settleShapePosition(s, others, dim);
+    });
+    renderPackCanvas();
+  }
   toast(drawSnapEnabled ? 'Magnet lekat (Snap) diaktifkan' : 'Susunan bebas diaktifkan');
 }
 
 function onDrawContainerChange() {
   const dim = getActiveContDim();
-  drawShapes.forEach(s => {
-    s.x = Math.max(s.rx, Math.min(dim.w - s.rx, s.x));
-    s.y = Math.max(s.ry, Math.min(dim.h - s.ry, s.y));
+  drawShapes.forEach((s, idx) => {
+    const others = drawShapes.filter((_, j) => j !== idx);
+    settleShapePosition(s, others, dim);
   });
   renderPackCanvas();
 }
 
 function settleShapePosition(s, others, dim) {
-  s.x = Math.max(s.rx, Math.min(dim.w - s.rx, s.x));
-  s.y = Math.max(s.ry, Math.min(dim.h - s.ry, s.y));
+  const { effRx, effRy } = getEffectiveRadii(s);
+
+  // Sentiasa kekalkan dalam sempadan dinding & lantai kontena mengikut sudut putaran
+  s.x = Math.max(effRx, Math.min(dim.w - effRx, s.x));
+  s.y = Math.max(effRy, Math.min(dim.h - effRy, s.y));
 
   if (!drawSnapEnabled) return;
 
-  if (Math.abs(s.x - s.rx) < 0.04) s.x = s.rx;
-  if (Math.abs((dim.w - s.rx) - s.x) < 0.04) s.x = dim.w - s.rx;
+  // Lekat rapat ke dinding kiri / kanan / lantai apabila dekat (< 0.06m)
+  if (Math.abs(s.x - effRx) < 0.06) s.x = effRx;
+  if (Math.abs((dim.w - effRx) - s.x) < 0.06) s.x = dim.w - effRx;
+  if (Math.abs(s.y - effRy) < 0.06) s.y = effRy;
 
-  let minY = s.ry;
+  // Cari sokongan item di bawah
+  let minY = effRy;
   others.forEach(o => {
+    const oRad = getEffectiveRadii(o);
     const dx = Math.abs(s.x - o.x);
-    const sumRx = s.rx + o.rx;
+    const sumRx = effRx + oRad.effRx;
     if (dx < sumRx - 0.001) {
       const ratio = Math.min(1, dx / Math.max(0.001, sumRx));
-      const dySupport = (s.ry + o.ry) * Math.sqrt(Math.max(0, 1 - ratio * ratio));
+      const dySupport = (effRy + oRad.effRy) * Math.sqrt(Math.max(0, 1 - ratio * ratio));
       const reqY = o.y + dySupport;
       if (reqY > minY) minY = reqY;
     }
   });
 
   if (s.y <= minY + 0.14) {
-    s.y = Math.min(dim.h - s.ry, minY);
+    s.y = Math.min(dim.h - effRy, minY);
   }
 
+  // Elak bertindih dengan item lain sambil menjaga sempadan dinding
   for (let iter = 0; iter < 5; iter++) {
     let adjusted = false;
     for (let i = 0; i < others.length; i++) {
       const o = others[i];
-      const dx = (s.x - o.x) / Math.max(0.01, s.rx + o.rx);
-      const dy = (s.y - o.y) / Math.max(0.01, s.ry + o.ry);
+      const oRad = getEffectiveRadii(o);
+      const dx = (s.x - o.x) / Math.max(0.01, effRx + oRad.effRx);
+      const dy = (s.y - o.y) / Math.max(0.01, effRy + oRad.effRy);
       const normDist = Math.hypot(dx, dy);
       if (normDist < 0.995) {
         if (normDist > 0.0001) {
@@ -2953,10 +2981,10 @@ function settleShapePosition(s, others, dim) {
           s.x += (s.x - o.x) * push;
           s.y += (s.y - o.y) * push;
         } else {
-          s.y += (s.ry + o.ry);
+          s.y += (effRy + oRad.effRy);
         }
-        s.x = Math.max(s.rx, Math.min(dim.w - s.rx, s.x));
-        s.y = Math.max(s.ry, Math.min(dim.h - s.ry, s.y));
+        s.x = Math.max(effRx, Math.min(dim.w - effRx, s.x));
+        s.y = Math.max(effRy, Math.min(dim.h - effRy, s.y));
         adjusted = true;
       }
     }
@@ -2969,8 +2997,9 @@ function findNextFreeShapeSpot(rx, ry, dim) {
   for (let y = ry; y <= dim.h - ry + 0.001; y += step) {
     for (let x = rx; x <= dim.w - rx + 0.001; x += step) {
       const clash = drawShapes.some(o => {
-        const nx = (x - o.x) / (rx + o.rx);
-        const ny = (y - o.y) / (ry + o.ry);
+        const oRad = getEffectiveRadii(o);
+        const nx = (x - o.x) / (rx + oRad.effRx);
+        const ny = (y - o.y) / (ry + oRad.effRy);
         return Math.hypot(nx, ny) < 0.985;
       });
       if (!clash) return { x, y };
@@ -3043,8 +3072,9 @@ function autoFillStaggered() {
     const startX = (rowIdx % 2 === 1) ? cfg.rx + (cfg.w * 0.5) : cfg.rx;
     for (let x = startX; x <= dim.w - cfg.rx + 0.0005; x += cfg.w) {
       const clash = drawShapes.some(o => {
-        const nx = (x - o.x) / (cfg.rx + o.rx);
-        const ny = (y - o.y) / (cfg.ry + o.ry);
+        const oRad = getEffectiveRadii(o);
+        const nx = (x - o.x) / (cfg.rx + oRad.effRx);
+        const ny = (y - o.y) / (cfg.ry + oRad.effRy);
         return Math.hypot(nx, ny) < 0.985;
       });
       if (!clash) {
@@ -3106,8 +3136,8 @@ function getCanvasGeometry() {
 function getShapeHandleCoords(s, scale, boxX, boxY, boxH) {
   const cx = boxX + s.x * scale;
   const cy = boxY + boxH - s.y * scale;
-  const pxH = s.h * scale;
-  const handleDist = Math.max(22, pxH / 2 + 18);
+  const { effRy } = getEffectiveRadii(s);
+  const handleDist = Math.max(22, effRy * scale + 18);
   const rad = (-s.angle * Math.PI) / 180;
   const hx = cx + Math.sin(rad) * handleDist;
   const hy = cy - Math.cos(rad) * handleDist;
@@ -3248,7 +3278,6 @@ function renderPackCanvas() {
     ctx.restore();
   });
 
-  // Pemegang putaran (Rotate Handle) pada item yang dipilih
   if (selectedShapeId) {
     const sel = drawShapes.find(item => item.id === selectedShapeId);
     if (sel) {
@@ -3392,6 +3421,9 @@ function initPackCanvasEvents() {
       const radFromTop = Math.atan2(px - cx, cy - py);
       const deg = normalizeAngleDeg((radFromTop * 180) / Math.PI);
       s.angle = deg;
+      const dim = getActiveContDim();
+      const others = drawShapes.filter(item => item.id !== rotateShapeId);
+      settleShapePosition(s, others, dim);
       const angInp = document.getElementById('drawAngle');
       if (angInp) angInp.value = deg;
       renderPackCanvas();
@@ -3436,6 +3468,9 @@ function initPackCanvasEvents() {
     const dir = ev.deltaY < 0 ? 1 : -1;
     target.angle = normalizeAngleDeg((target.angle || 0) + dir * step);
     selectedShapeId = target.id;
+    const dim = getActiveContDim();
+    const others = drawShapes.filter(item => item.id !== target.id);
+    settleShapePosition(target, others, dim);
     const angInp = document.getElementById('drawAngle');
     if (angInp) angInp.value = target.angle;
     renderPackCanvas();
