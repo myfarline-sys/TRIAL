@@ -1817,7 +1817,7 @@ let isSyncBusy = false;
 const num = v => { const m = String(v ?? '').replace(/,/g, '').match(/-?\d+(\.\d+)?/); return m ? parseFloat(m[0]) : null; };
 const str = v => (v === null || v === undefined) ? '' : String(v).trim();
 const esc = s => String(s ?? '')
-  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({
   '&': '&' + 'amp;',
   '<': '&' + 'lt;',
   '>': '&' + 'gt;',
