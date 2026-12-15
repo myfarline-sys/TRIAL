@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0a2540">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
-  <title>Logistics Toolbox Desktop V1.36 — Logistics Senawang</title>
+  <title>Logistics Toolbox Desktop V1.37 — Logistics Senawang</title>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
   <style>
     :root {
@@ -461,6 +461,15 @@
     }
 
     .dt-btn-prob:hover { background: #fbbf24; }
+
+    .dt-btn-prob.running {
+      background: #ef4444;
+      color: #ffffff;
+    }
+
+    .dt-btn-prob.running:hover {
+      background: #dc2626;
+    }
 
     .dt-btn-apply {
       width: 100%;
@@ -1157,7 +1166,7 @@
 <header class="dt-topbar">
   <div class="dt-brand">
     <h1>📦 Logistics Toolbox Desktop</h1>
-    <span class="dt-badge">V1.36</span>
+    <span class="dt-badge">V1.37</span>
     <span class="dt-pill" id="dtCountPill">0 REKOD</span>
   </div>
   <div class="dt-sync-area">
@@ -1481,7 +1490,7 @@
       </div>
     </section>
 
-    <!-- 7. LUKISAN SUSUNAN (V1.36: GARIS HAD TINGGI MATA PISAU + BERAT GW + SIMULASI HIBRID) -->
+    <!-- 7. LUKISAN SUSUNAN (V1.37: SIMULASI ASYNC TAK-SEKAT + GARIS MATA PISAU + BERAT GW) -->
     <section id="page-lukisan" class="dt-page">
       <div class="dt-split">
         <div class="dt-stack">
@@ -1583,7 +1592,7 @@
               <button type="button" class="dt-btn-add" onclick="autoFillStaggered()">⚡ Auto-Isi</button>
             </div>
 
-            <!-- SIMULASI KEBARANGKALIAN HIBRID & GELONSOR RAPAT -->
+            <!-- SIMULASI KEBARANGKALIAN HIBRID & GELONSOR RAPAT (MOD ASYNC) -->
             <div class="dt-prob-panel">
               <div class="dt-prob-head">
                 <span class="dt-prob-title">🎲 Simulasi Kebarangkalian & Putaran</span>
@@ -1622,7 +1631,7 @@
               </div>
 
               <div class="dt-grid-2" style="margin-bottom:0;">
-                <button type="button" class="dt-btn-prob" onclick="runDrawProbabilitySim()">🎯 Kira Kebarangkalian</button>
+                <button type="button" class="dt-btn-prob" id="btnRunProb" onclick="runDrawProbabilitySim()">🎯 Kira Kebarangkalian</button>
                 <button type="button" class="dt-btn-apply" id="btnApplyBestSim" disabled onclick="applyBestSimLayout()">✨ Terap Susunan Terbaik</button>
               </div>
 
@@ -2586,7 +2595,7 @@ function copyEstimatorWA() {
   const res20SubEl = document.getElementById('res20Sub');
   const modeTxt = document.getElementById('dtMatchBadge').textContent.trim();
   const wLine = gw ? `\nAngg. Berat 40'HC: *${((num(res40El.textContent) || 0) * gw).toLocaleString()} kg*` : '';
-  copyWA(`*RINGKASAN ANGGARAN SAIZ (DESKTOP V1.36)*\nDimensi: *${L}m x ${W}m x ${H}m* (${modeTxt})\n40'HC: *${res40El.textContent.trim()}* (${res40SubEl.textContent})\n20': *${res20El.textContent.trim()}* (${res20SubEl.textContent})${wLine}`);
+  copyWA(`*RINGKASAN ANGGARAN SAIZ (DESKTOP V1.37)*\nDimensi: *${L}m x ${W}m x ${H}m* (${modeTxt})\n40'HC: *${res40El.textContent.trim()}* (${res40SubEl.textContent})\n20': *${res20El.textContent.trim()}* (${res20SubEl.textContent})${wLine}`);
 }
 
 function copyEstimatorEmail() {
@@ -2764,7 +2773,7 @@ function copyGabWA() {
   }).join('\n');
   const sopLine = keFlag ? '\n*SOP KE2300:* Wajib guna Forklift Pipe Attachment (3.8m) & rekod keselamatan.' : '';
   const wStatus = kg > 0 ? `\nStatus Had (25,000 kg): *${getWeightStatusText(kg, 25000)}*` : '';
-  copyWA(`*RINGKASAN KEPERLUAN KONTENA (DESKTOP V1.36)*\n${lines}\n40'HC: *${gab40El.textContent.trim()}* (${gab40MetaEl.textContent})\n20': *${gab20El.textContent.trim()}*${wStatus}${sopLine}`);
+  copyWA(`*RINGKASAN KEPERLUAN KONTENA (DESKTOP V1.37)*\n${lines}\n40'HC: *${gab40El.textContent.trim()}* (${gab40MetaEl.textContent})\n20': *${gab20El.textContent.trim()}*${wStatus}${sopLine}`);
 }
 
 function copyGabEmail() {
@@ -2986,7 +2995,7 @@ function copyMixWA() {
     return `• ${it.code || it.article}${sz}: ${qty} unit (${qty}/${cap || '-'} = ${pTxt}${w})`;
   }).join('\n');
   const sopLine = keFlag ? '\n*SOP KE2300:* Wajib guna Forklift Pipe Attachment (3.8m) & rekod keselamatan.' : '';
-  copyWA(`*RINGKASAN MUATAN CAMPURAN (DESKTOP V1.36)*\nSasaran: *${targetLabel}* (Had ${limitKg.toLocaleString()} kg)\n${lines}\nRuang Digunakan: *${mixPctEl.textContent.trim()}* (${mixSpaceEl.textContent})\nJumlah Unit: *${units} pcs*\nBerat: *${kg.toLocaleString()} / ${limitKg.toLocaleString()} kg* (${getWeightStatusText(kg, limitKg)})${sopLine}`);
+  copyWA(`*RINGKASAN MUATAN CAMPURAN (DESKTOP V1.37)*\nSasaran: *${targetLabel}* (Had ${limitKg.toLocaleString()} kg)\n${lines}\nRuang Digunakan: *${mixPctEl.textContent.trim()}* (${mixSpaceEl.textContent})\nJumlah Unit: *${units} pcs*\nBerat: *${kg.toLocaleString()} / ${limitKg.toLocaleString()} kg* (${getWeightStatusText(kg, limitKg)})${sopLine}`);
 }
 
 function copyMixEmail() {
@@ -3277,7 +3286,7 @@ function renderCatalog() {
     : `<tr><td colspan="8" style="text-align:center;color:#64748b;">Tiada rekod sepadan.</td></tr>`;
 }
 
-/* === V1.36 KANVAS LUKISAN SUSUNAN + GARIS HAD TINGGI MATA PISAU + BERAT GW === */
+/* === V1.37 KANVAS LUKISAN SUSUNAN + SIMULASI ASYNC TAK-SEKAT + GARIS MATA PISAU + BERAT GW === */
 const CONT_DIMS = {
   '40HC': { w: 2.28, h: 2.59, l: 12.0, label: "40' HC" },
   '20STD': { w: 2.28, h: 2.28, l: 6.0, label: "20' Std" }
@@ -3666,7 +3675,12 @@ function autoFillStaggered() {
     : 'Tiada ruang kosong lagi untuk saiz ini.');
 }
 
-/* === ENJIN SIMULASI HIBRID & GELONSOR RAPAT === */
+/* === ENJIN SIMULASI HIBRID & GELONSOR RAPAT (MOD ASYNC TAK-SEKAT) === */
+let isProbSimRunning = false;
+let probSimCancelRequested = false;
+
+const yieldToUi = () => new Promise(resolve => setTimeout(resolve, 0));
+
 function checkRotatedShapesOverlap(a, b, gap = 0.01) {
   const dx = b.x - a.x;
   const dy = b.y - a.y;
@@ -3719,8 +3733,8 @@ function compactSlideCandidate(cand, placed, dim, clearance) {
 
   if (placed.some(p => checkRotatedShapesOverlap(p, cand, clearance))) return null;
 
-  let stepY = 0.04;
-  while (stepY >= 0.005) {
+  let stepY = 0.06;
+  while (stepY >= 0.0075) {
     while (cand.y - stepY >= minY) {
       cand.y -= stepY;
       if (placed.some(p => checkRotatedShapesOverlap(p, cand, clearance))) {
@@ -3733,8 +3747,8 @@ function compactSlideCandidate(cand, placed, dim, clearance) {
 
   const preferLeft = cand.x <= dim.w / 2;
   const dirX = preferLeft ? -1 : 1;
-  let stepX = 0.03;
-  while (stepX >= 0.005) {
+  let stepX = 0.04;
+  while (stepX >= 0.01) {
     while (true) {
       const nextX = cand.x + dirX * stepX;
       if (nextX < minX || nextX > maxX) break;
@@ -3754,10 +3768,13 @@ function tryStructuredHybridPack(cfg, dim, candidateAngles, clearance, targetQty
   const placed = [];
   const mainAngle = candidateAngles[Math.floor(Math.random() * candidateAngles.length)];
   const sideAngle = candidateAngles[Math.floor(Math.random() * candidateAngles.length)];
+  const thirdAngle = candidateAngles[Math.floor(Math.random() * candidateAngles.length)];
 
-  const angleOrder = [mainAngle, sideAngle, ...candidateAngles];
-  for (let y = 0.15; y <= dim.h - 0.10; y += 0.04) {
-    for (let x = 0.15; x <= dim.w - 0.10; x += 0.04) {
+  const angleOrder = [...new Set([mainAngle, sideAngle, thirdAngle])];
+  const gridStep = Math.max(0.06, Math.min(cfg.w, cfg.h) * 0.25);
+
+  for (let y = 0.08; y <= dim.h - 0.08; y += gridStep) {
+    for (let x = 0.08; x <= dim.w - 0.08; x += gridStep) {
       if (placed.length >= targetQty) return placed;
       for (const ang of angleOrder) {
         const cand = compactSlideCandidate({
@@ -3777,96 +3794,12 @@ function tryStructuredHybridPack(cfg, dim, candidateAngles, clearance, targetQty
   return placed;
 }
 
-function runDrawProbabilitySim() {
-  const cfg = readCurrentShapeConfig();
-  const dim = getActiveContDim();
-
-  if (cfg.w <= 0.04 || cfg.h <= 0.04) {
-    toast('Sila masukkan saiz item > 0.04m.');
-    return;
-  }
-
-  const rotationMode = document.getElementById('probRotationMode')?.value || 'angled';
-  const targetQty = Math.max(1, Math.min(200, parseInt(document.getElementById('probTargetQty')?.value, 10) || 11));
-  const clearance = Math.max(0, parseFloat(document.getElementById('probClearance')?.value) || 0);
-  const trials = parseInt(document.getElementById('probTrials')?.value, 10) || 350;
-
-  const candidateAngles = getSimulationCandidateAngles(rotationMode, cfg.angle);
-  const containerArea = dim.w * dim.h;
-  const singleArea = Math.PI * cfg.rx * cfg.ry;
-
-  let hitTargetCount = 0;
-  let totalPlacedSum = 0;
-  let bestLayout = [];
-
-  for (let t = 0; t < trials; t++) {
-    let placed = [];
-
-    if (t % 4 === 0 && rotationMode !== 'fixed') {
-      placed = tryStructuredHybridPack(cfg, dim, candidateAngles, clearance, targetQty);
-    } else {
-      for (let n = 0; n < targetQty; n++) {
-        let bestCandidate = null;
-        let bestScore = Infinity;
-
-        for (let attempt = 0; attempt < 36; attempt++) {
-          const angle = candidateAngles[Math.floor(Math.random() * candidateAngles.length)];
-          const { effRx, effRy } = getEffectiveRadii({ rx: cfg.rx, ry: cfg.ry, angle });
-          if (effRx * 2 > dim.w || effRy * 2 > dim.h) continue;
-
-          const minX = effRx + clearance / 2;
-          const maxX = dim.w - effRx - clearance / 2;
-          const minY = effRy + clearance / 2;
-          const maxY = dim.h - effRy - clearance / 2;
-          if (maxX < minX || maxY < minY) continue;
-
-          const rawCand = {
-            x: minX + Math.random() * (maxX - minX),
-            y: minY + Math.random() * (maxY - minY),
-            w: cfg.w, h: cfg.h, rx: cfg.rx, ry: cfg.ry,
-            shapeType: cfg.shapeType, angle,
-            color: selectedDrawColor, label: cfg.label, gw: cfg.gw
-          };
-
-          const slid = compactSlideCandidate(rawCand, placed, dim, clearance);
-          if (slid) {
-            const wallDist = Math.min(slid.x, dim.w - slid.x);
-            const score = slid.y * 3.0 + wallDist * 0.4;
-            if (score < bestScore) {
-              bestScore = score;
-              bestCandidate = slid;
-            }
-          }
-        }
-
-        if (bestCandidate) placed.push(bestCandidate);
-        else break;
-      }
-    }
-
-    totalPlacedSum += placed.length;
-    if (placed.length >= targetQty) hitTargetCount++;
-    if (placed.length > bestLayout.length) {
-      bestLayout = placed;
-    }
-  }
-
-  lastBestSimulatedLayout = bestLayout;
-
-  const fitProb = (hitTargetCount / trials) * 100;
-  const avgPlaced = totalPlacedSum / trials;
+function renderProbSimStats(targetQty, hitTargetCount, totalPlacedSum, completedTrials, bestLayout, singleArea, containerArea, isFinal = false) {
+  const denom = Math.max(1, completedTrials);
+  const fitProb = (hitTargetCount / denom) * 100;
+  const avgPlaced = totalPlacedSum / denom;
   const maxPlaced = bestLayout.length;
   const fillPct = Math.min(100, ((maxPlaced * singleArea) / containerArea) * 100);
-
-  const angleCounts = {};
-  bestLayout.forEach(it => {
-    angleCounts[it.angle] = (angleCounts[it.angle] || 0) + 1;
-  });
-  const topAngles = Object.entries(angleCounts)
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, 3)
-    .map(([ang, cnt]) => `${ang}° (${cnt}x)`)
-    .join(', ');
 
   const resBox = document.getElementById('probResultBox');
   if (resBox) resBox.style.display = 'block';
@@ -3884,22 +3817,162 @@ function runDrawProbabilitySim() {
   document.getElementById('resProbMax').textContent = `${maxPlaced} unit`;
   document.getElementById('resProbAvg').textContent = `${avgPlaced.toFixed(1)} unit`;
   document.getElementById('resProbFill').textContent = `${fillPct.toFixed(1)}%`;
-  document.getElementById('resProbNote').textContent = topAngles
-    ? `Kombinasi sudut terbaik: ${topAngles}. Susunan sudah dirapatkan ke dinding & lantai.`
-    : 'Saiz item melebihi ruang keratan kontena.';
 
-  const applyBtn = document.getElementById('btnApplyBestSim');
-  if (applyBtn) {
-    if (bestLayout.length > 0) {
-      applyBtn.disabled = false;
-      applyBtn.classList.add('ready');
-    } else {
-      applyBtn.disabled = true;
-      applyBtn.classList.remove('ready');
-    }
+  if (isFinal) {
+    const angleCounts = {};
+    bestLayout.forEach(it => {
+      angleCounts[it.angle] = (angleCounts[it.angle] || 0) + 1;
+    });
+    const topAngles = Object.entries(angleCounts)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 3)
+      .map(([ang, cnt]) => `${ang}° (${cnt}x)`)
+      .join(', ');
+
+    document.getElementById('resProbNote').textContent = topAngles
+      ? `Kombinasi sudut terbaik: ${topAngles}. Susunan sudah dirapatkan ke dinding & lantai.`
+      : 'Saiz item melebihi ruang keratan kontena.';
+  } else {
+    document.getElementById('resProbNote').textContent =
+      `Sedang mengira percubaan ${completedTrials}... Klik butang merah untuk batal pada bila-bila masa.`;
   }
 
-  toast(`Simulasi siap: Maks ${maxPlaced} unit ditemui (${fitProb.toFixed(1)}% kebarangkalian capai ${targetQty} unit).`);
+  return { fitProb, maxPlaced };
+}
+
+async function runDrawProbabilitySim() {
+  const runBtn = document.getElementById('btnRunProb');
+
+  if (isProbSimRunning) {
+    probSimCancelRequested = true;
+    if (runBtn) runBtn.textContent = '⏹ Membatalkan...';
+    return;
+  }
+
+  const cfg = readCurrentShapeConfig();
+  const dim = getActiveContDim();
+
+  if (cfg.w <= 0.04 || cfg.h <= 0.04) {
+    toast('Sila masukkan saiz item > 0.04m.');
+    return;
+  }
+
+  const rotationMode = document.getElementById('probRotationMode')?.value || 'angled';
+  const targetQty = Math.max(1, Math.min(200, parseInt(document.getElementById('probTargetQty')?.value, 10) || 11));
+  const clearance = Math.max(0, parseFloat(document.getElementById('probClearance')?.value) || 0);
+  const trials = parseInt(document.getElementById('probTrials')?.value, 10) || 350;
+
+  const candidateAngles = getSimulationCandidateAngles(rotationMode, cfg.angle);
+  const containerArea = dim.w * dim.h;
+  const singleArea = Math.PI * cfg.rx * cfg.ry;
+  const applyBtn = document.getElementById('btnApplyBestSim');
+
+  isProbSimRunning = true;
+  probSimCancelRequested = false;
+
+  if (runBtn) {
+    runBtn.classList.add('running');
+    runBtn.textContent = '⏹ Batal (0%)';
+  }
+  if (applyBtn) {
+    applyBtn.disabled = true;
+    applyBtn.classList.remove('ready');
+  }
+
+  let hitTargetCount = 0;
+  let totalPlacedSum = 0;
+  let completedTrials = 0;
+  let hybridUsed = 0;
+  const maxHybridTrials = Math.min(24, Math.ceil(trials * 0.15));
+  let bestLayout = [];
+  let lastYieldTime = performance.now();
+
+  try {
+    for (let t = 0; t < trials; t++) {
+      if (probSimCancelRequested) break;
+
+      let placed = [];
+
+      if (t % 5 === 0 && hybridUsed < maxHybridTrials && rotationMode !== 'fixed') {
+        placed = tryStructuredHybridPack(cfg, dim, candidateAngles, clearance, targetQty);
+        hybridUsed++;
+      } else {
+        for (let n = 0; n < targetQty; n++) {
+          let bestCandidate = null;
+          let bestScore = Infinity;
+
+          for (let attempt = 0; attempt < 32; attempt++) {
+            const angle = candidateAngles[Math.floor(Math.random() * candidateAngles.length)];
+            const { effRx, effRy } = getEffectiveRadii({ rx: cfg.rx, ry: cfg.ry, angle });
+            if (effRx * 2 > dim.w || effRy * 2 > dim.h) continue;
+
+            const minX = effRx + clearance / 2;
+            const maxX = dim.w - effRx - clearance / 2;
+            const minY = effRy + clearance / 2;
+            const maxY = dim.h - effRy - clearance / 2;
+            if (maxX < minX || maxY < minY) continue;
+
+            const rawCand = {
+              x: minX + Math.random() * (maxX - minX),
+              y: minY + Math.random() * (maxY - minY),
+              w: cfg.w, h: cfg.h, rx: cfg.rx, ry: cfg.ry,
+              shapeType: cfg.shapeType, angle,
+              color: selectedDrawColor, label: cfg.label, gw: cfg.gw
+            };
+
+            const slid = compactSlideCandidate(rawCand, placed, dim, clearance);
+            if (slid) {
+              const wallDist = Math.min(slid.x, dim.w - slid.x);
+              const score = slid.y * 3.0 + wallDist * 0.4;
+              if (score < bestScore) {
+                bestScore = score;
+                bestCandidate = slid;
+              }
+            }
+          }
+
+          if (bestCandidate) placed.push(bestCandidate);
+          else break;
+        }
+      }
+
+      completedTrials++;
+      totalPlacedSum += placed.length;
+      if (placed.length >= targetQty) hitTargetCount++;
+      if (placed.length > bestLayout.length) {
+        bestLayout = placed;
+      }
+
+      if (performance.now() - lastYieldTime >= 16) {
+        const pctDone = Math.round((completedTrials / trials) * 100);
+        if (runBtn) runBtn.textContent = `⏹ Batal (${pctDone}%)`;
+        renderProbSimStats(targetQty, hitTargetCount, totalPlacedSum, completedTrials, bestLayout, singleArea, containerArea, false);
+        await yieldToUi();
+        lastYieldTime = performance.now();
+      }
+    }
+
+    lastBestSimulatedLayout = bestLayout;
+    const summary = renderProbSimStats(targetQty, hitTargetCount, totalPlacedSum, completedTrials, bestLayout, singleArea, containerArea, true);
+
+    if (applyBtn && bestLayout.length > 0) {
+      applyBtn.disabled = false;
+      applyBtn.classList.add('ready');
+    }
+
+    if (probSimCancelRequested) {
+      toast(`Simulasi dihentikan (${completedTrials}/${trials}) — maks ${summary.maxPlaced} unit ditemui.`);
+    } else {
+      toast(`Simulasi siap: Maks ${summary.maxPlaced} unit ditemui (${summary.fitProb.toFixed(1)}% capai ${targetQty} unit).`);
+    }
+  } finally {
+    isProbSimRunning = false;
+    probSimCancelRequested = false;
+    if (runBtn) {
+      runBtn.classList.remove('running');
+      runBtn.textContent = '🎯 Kira Kebarangkalian';
+    }
+  }
 }
 
 function applyBestSimLayout() {
@@ -4499,7 +4572,7 @@ function copyDrawWA() {
     ? `\nJumlah Anggaran Berat: *${Math.round(m.totalKg).toLocaleString()} kg* (${getWeightStatusText(m.totalKg, 25000)})`
     : '';
 
-  copyWA(`*PELAN LUKISAN SUSUNAN KONTENA (DESKTOP V1.36)*\nKontena: *${m.dim.label}* (${m.dim.w}m × ${m.dim.h}m × ${m.dim.l}m)${knifeSummary}\nPanjang Roll: *${m.rollLen}m* (${m.folds} fold memanjang)\n${breakdown}\nJumlah Keseluruhan: *${m.totalCount} unit* (${m.faceCount} unit/keratan)${weightSummary}`);
+  copyWA(`*PELAN LUKISAN SUSUNAN KONTENA (DESKTOP V1.37)*\nKontena: *${m.dim.label}* (${m.dim.w}m × ${m.dim.h}m × ${m.dim.l}m)${knifeSummary}\nPanjang Roll: *${m.rollLen}m* (${m.folds} fold memanjang)\n${breakdown}\nJumlah Keseluruhan: *${m.totalCount} unit* (${m.faceCount} unit/keratan)${weightSummary}`);
 }
 
 function onModalTabChange() {
