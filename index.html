@@ -1817,11 +1817,13 @@ let isSyncBusy = false;
 const num = v => { const m = String(v ?? '').replace(/,/g, '').match(/-?\d+(\.\d+)?/); return m ? parseFloat(m[0]) : null; };
 const str = v => (v === null || v === undefined) ? '' : String(v).trim();
 const esc = s => String(s ?? '')
-  .replace(/&/g, '&')
-  .replace(/</g, '<')
-  .replace(/>/g, '>')
-  .replace(/"/g, '"')
-  .replace(/'/g, ''');
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({
+  '&': '&' + 'amp;',
+  '<': '&' + 'lt;',
+  '>': '&' + 'gt;',
+  '"': '&' + 'quot;',
+  "'": '&' + '#39;'
+}[c]));
 const normH = v => str(v).toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, ' ').trim();
 const getApi = () => (localStorage.getItem(K_API) ?? DEFAULT_API).trim();
 
