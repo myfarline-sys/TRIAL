@@ -2,9 +2,9 @@ const CACHE_NAME = 'logistics-toolbox-dt-v1.37';
 const CORE_ASSETS = [
   './',
   './index.html',
-  './manifest.json'
-  './icon-192.png'
-'./icon-512.png'
+  './manifest.json',
+  './icon-192.png',
+  './icon-512.png'
 ];
 
 // 1. Pasang Service Worker baharu, ambil fail teras segar & aktifkan serta-merta
