@@ -1,4 +1,4 @@
-const CACHE_NAME = 'logistics-toolbox-dt-v1.35';
+const CACHE_NAME = 'logistics-toolbox-dt-v1.36';
 const CORE_ASSETS = [
   './',
   './index.html',
