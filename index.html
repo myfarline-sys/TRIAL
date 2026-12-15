@@ -1820,11 +1820,40 @@ function safeParse(key, fallback) {
 }
 
 function registerPwaWorker() {
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
-    });
-  }
+  if (!('serviceWorker' in navigator)) return;
+
+  let hadController = Boolean(navigator.serviceWorker.controller);
+  let isRefreshing = false;
+
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    // Elak auto-reload pada pemasangan pertama kali
+    if (!hadController) {
+      hadController = true;
+      return;
+    }
+    if (isRefreshing) return;
+    isRefreshing = true;
+
+    if (typeof toast === 'function') {
+      toast('Versi baharu dikesan — memuat semula aplikasi...');
+    }
+    setTimeout(() => window.location.reload(), 600);
+  });
+
+  window.addEventListener('load', async () => {
+    try {
+      const reg = await navigator.serviceWorker.register('./sw.js', {
+        updateViaCache: 'none'
+      });
+
+      // Semak versi sw.js baharu apabila tab PC dibuka semula
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          reg.update().catch(() => {});
+        }
+      });
+    } catch (e) {}
+  });
 }
 
 function getTodayFormatted() {
